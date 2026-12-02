@@ -25,7 +25,7 @@ extends Node
 signal ink_changed(ink: float, max_ink: float)
 
 const CELL := 4.8              # metres a cell, a side (the prototype's 48 px)
-const SIGHT := 25.0            # metres of fog cleared round the boat (the prototype's 220 px)
+const SIGHT := 15.0            # metres of fog cleared round the boat (the prototype's 220 px)
 const MAX_INK := 400.0         # a full bar: about 185 m of sailing into new water (each metre opens ~2 cells)
 const INK_PER_CELL := 1.0      # ink spent charting one cell
 const START_INK := 400.0       # ink at the start of the game
