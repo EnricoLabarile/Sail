@@ -17,6 +17,11 @@ uniform vec4 fog_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);   // black: in
 // How wide the fog's soft edge is, in metres (sea.gd's fog_falloff, in the Sea node's Inspector).
 // 0 = as it comes: soft over about one cell (4.8 m). More = a wider, softer edge (a small blur).
 uniform float falloff : hint_range(0.0, 30.0) = 0;
+// The circle always open round the boat (Enrico, Dec 2026, ink): with no ink nothing is charted, but she still sees
+// this far round her. fog.gd sends where she is (x, z) every physics frame; sea.gd sends the radius (Fog.SIGHT).
+uniform vec2 boat_spot = vec2(100000.0, 100000.0);
+uniform float boat_sight = 25.0;
+uniform float boat_edge = 4.0;      // metres the circle's edge shades off over
 
 void vertex() {
 	// Stretch the rectangle (a 1 x 1 QuadMesh, corners at -0.5 and 0.5) over the whole screen.
@@ -51,6 +56,8 @@ void fragment() {
 		}
 		fog /= 9.0;
 	}
+	// 3c. Round the boat the fog is always open (charted or not), shading in over boat_edge at the rim.
+	fog *= smoothstep(boat_sight - boat_edge, boat_sight, distance(water.xz, boat_spot));
 	// 4. Paint the fog colour, as strong as the fog there (soft at its edge).
 	ALBEDO = fog_color.rgb;
 	ALPHA = fog;

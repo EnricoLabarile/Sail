@@ -41,6 +41,9 @@ const HEART_CURVES := [
 
 ## The Label under the hearts that shows the coins (health.tscn: the `Coins` node).
 @export var coins_label: Label
+## The ink bar under the coins (health.tscn: the `Ink` node, a ProgressBar): how much ink is left to chart the fog
+## (fog.gd). Written again only when the ink changes (Fog's ink_changed signal).
+@export var ink_bar: ProgressBar
 
 var max_hearts := 3.0      # how many hearts she has
 var health := 3.0          # how many are left (0.5 = half a heart)
@@ -58,7 +61,9 @@ func _ready() -> void:
 	set_process(false)                 # nothing to do every frame: only while the hurt flash counts down
 	Inventory.coins_changed.connect(_show_coins)   # the coins: written again only when the purse changes
 	_show_coins(Inventory.coins)
-	_find_boat.call_deferred()         # deferred: after the boat's own _ready (she joins her group there)
+	Fog.ink_changed.connect(_show_ink)              # the ink bar: drawn again only when the ink changes
+	_show_ink(Fog.ink, Fog.MAX_INK)
+	_find_boat.call_deferred()        # deferred: after the boat's own _ready (she joins her group there)
 
 
 ## Find the boat once and listen to her: from then on it's drawn again only when her health changes.
@@ -73,6 +78,13 @@ func _find_boat() -> void:
 func _show_coins(coins: int) -> void:
 	if coins_label:
 		coins_label.text = "Coins  %d" % coins
+
+
+## The ink changed (charting spent some, a pot filled it, or the game started): fill the bar.
+func _show_ink(ink: float, max_ink: float) -> void:
+	if ink_bar:
+		ink_bar.max_value = max_ink
+		ink_bar.value = ink
 
 
 ## Only while the hurt flash is on (switched on by _on_health_changed): count it down, then rest again.

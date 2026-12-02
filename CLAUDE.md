@@ -306,6 +306,20 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   the PC, only when a cell is seen); `seen_box` limits a full re-blur to what's been seen. The shader's own `falloff`
   stays at 0 (it still works if set by hand). Tall objects are fogged as the water just behind them. The boat is drawn under it but she's
   always in seen water. Made in code, so the editor shows the whole map. Nothing is always clear yet.
+- **Ink: charting the fog costs ink** (Enrico, Dec 2026, a test): `fog.gd` `ink` (`START_INK` 400, `MAX_INK` 400),
+  each cell that goes from fog to charted for good costs `INK_PER_CELL` 1 (about 2 cells a metre of new water, so a
+  full bar is ~185 m); with no ink, `reveal` charts nothing, but the fog shader always opens a circle round the boat
+  (`boat_spot`, sent by `Fog.reveal` every physics frame through `Fog.fog_material`, which sea.gd hands over;
+  `boat_sight` = `Fog.SIGHT`, `boat_edge` 4 m): she sees round her, and behind her the fog closes again. Signal
+  `ink_changed(ink, max_ink)`; `add_ink(amount)` (capped, and what's in sight now is charted at once). **Ink pots**:
+  item `ink.tres` (`ItemData.to_ink`: no slot, a pickup's `count` = the ink, `pickup.gd` `take_ink` → `Fog.add_ink`,
+  shown over the boat like coins, `show_over_boat`; with a full bar it isn't taken, "ink_full"), icon
+  `Assets/Inventory/icons/ink.png` (stand-in by `art_src/items/make_ink_icon.py`); scattered by
+  `Assets/Items/ink/ink_spawner.gd` (`Gameplay/InkSpawner` in Overworld only): `pot_count` 120 pickups on open water
+  (`shore_margin` 4 m, `edge_margin` 20 m, after two physics frames so `Land` sees the islands), `ink_per_pot` 200,
+  `refill` (a pot taken → a new one elsewhere). Under the fog like everything else. **The bar**: `health.tscn` `Ink`
+  (a ProgressBar, paper with an ink border, ink fill) and `InkLabel` under the coins (the fps label moved to 112,
+  the floating shop's purse to 140); `health.gd` `ink_bar`, `_show_ink` on `ink_changed`.
 - **The boat's hierarchy** (Enrico's, Oct 2026; the mast, `Rig` and the sail removed Nov 2026): `Boat / Model /
   sm_boat_hull (/ sm_boat_hull_inner)`, `Model / RudderPivot / sm_boat_rudder_01_a`, `Model / Paddles` (+ `Boat/Camera3D`). `Model` leans, bobs and rocks (`rock_and_roll`, the prototype's damped springs: roll pulled toward the lean out of a turn + the waves' roll, pitch toward the speed's bow lift + the waves' pitch, `roll_stiffness` 16 / `roll_damping` 3.2, `pitch_stiffness` 22 / `pitch_damping` 4.5, clamped ±0.6 / ±0.3 rad; the lean out of a turn is the measured `turn_speed` / `turn_rate` × speed / `top_speed` × `turn_lean_deg` 22°; **speed lifts the bow and it stays up** (Enrico, like a motorboat; it replaced the prototype's surge): pitch target = (speed / `top_speed`)^`bow_lift_curve` (2) × `bow_lift_deg` (8°), the pitch clamp's top raised to fit; the waves `wave_roll_deg` 3°, `wave_pitch_deg` 2°, `wave_period` 3 s and 0.8× that; everything follows). `boat.gd` finds `Paddles` and the wake / bow-wave nodes with `find_child` (by name, anywhere inside), so the hierarchy can change as long as the names stay.
 - **The rudder** (Enrico, Nov 2026): his `Assets/Boat/sm_boat_rudder_01_a.fbx` (its `boat_hull` material mapped to

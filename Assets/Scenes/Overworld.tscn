@@ -45,6 +45,7 @@
 [ext_resource type="Texture2D" uid="uid://d1dgxpkpjo6gy" path="res://Assets/Landscape/sea_zones/SeaZones_Overworld.png" id="102_zones"]
 [ext_resource type="PackedScene" path="res://Assets/Dangers/sea_urchin/sea_urchin.tscn" id="103_sea_urchin"]
 [ext_resource type="PackedScene" uid="uid://btu70idp6hlib" path="res://Assets/UI/ui_layout.tscn" id="200_ui_layout"]
+[ext_resource type="Script" path="res://Assets/Items/ink/ink_spawner.gd" id="200_ink_spawner"]
 
 [sub_resource type="Curve3D" id="Curve3D_current_test"]
 _data = {
@@ -153,6 +154,9 @@ print_path = "uid://c83coim1pxjpi"
 area_size = 120
 
 [node name="Piers" type="Node3D" parent="Gameplay" unique_id=788276141]
+
+[node name="InkSpawner" type="Node3D" parent="Gameplay"]
+script = ExtResource("200_ink_spawner")
 
 [node name="Pickups" type="Node3D" parent="Gameplay" unique_id=1786065463]
 

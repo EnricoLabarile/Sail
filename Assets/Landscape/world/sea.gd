@@ -115,6 +115,8 @@ func add_fog() -> void:
 	fog.set_shader_parameter("falloff", 0.0)   # the shader's own blur stays off: the Fog's picture is blurred already
 	Fog.set_falloff(fog_falloff)
 	fog.set_shader_parameter("world_size", Land.WORLD_SIZE)   # how much of the world the fog picture covers
+	fog.set_shader_parameter("boat_sight", Fog.SIGHT)   # the circle always open round her (ink: fog.gd)
+	Fog.fog_material = fog                               # the Fog tells it where she is, every physics frame
 	fog_material = fog
 	fog.render_priority = 3      # drawn after the sea (0), outline and shadows (1), gulls, bombs and land drawings (2): over all but the clouds (4)
 	var quad := QuadMesh.new()

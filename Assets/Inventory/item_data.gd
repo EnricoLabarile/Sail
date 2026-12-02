@@ -18,6 +18,9 @@ extends Resource
 ## Coins, not a thing for the hold (Enrico, Nov 2026: coins.tres): picked up, they go into the purse (a pickup's `count`
 ## = how many coins) and take no slot. Used to drop coins on the water like any other pickup (the castaway's reward).
 @export var to_purse := false
+## Ink, not a thing for the hold (Enrico, Dec 2026: ink.tres): picked up, it fills the ink bar (a pickup's `count` =
+## how much ink; fog.gd add_ink) and takes no slot. Charting the fog costs ink.
+@export var to_ink := false
 ## Its own sound when it's put in hand (Enrico: each thing a different one, to tell them apart); empty = none.
 ## Sfx.equip plays it (Assets/SFX/equip_*.ogg, made by art_src/audio/make_equip.py).
 @export var equip_sound: AudioStream

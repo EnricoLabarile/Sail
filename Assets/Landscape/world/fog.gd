@@ -15,9 +15,23 @@ extends Node
 ## The soft edge (Enrico, Nov 2026, for speed): with a `falloff` (sea.gd's fog_falloff, metres), the picture sent
 ## to the graphics card is a blurred copy, `soft`, worked out here only round the cells that just changed. The fog
 ## shader then reads it once a pixel; before, it averaged 9 reads a pixel, every frame, over the whole screen.
+##
+## INK (Enrico, Dec 2026, a test): charting costs ink. Each cell that goes from fog to seen for good costs
+## INK_PER_CELL. With no ink left the boat can still sail into the fog, and the fog still opens round her (a
+## circle drawn by the fog shader, `boat_spot` / `boat_sight`), but nothing is charted: behind her the fog closes
+## again. Ink comes from ink pots on the sea (Assets/Items/ink/ink_spawner.gd, pickups of ink.tres, `to_ink`).
+## The bar is under the hearts (health.gd, `ink_changed`).
+
+signal ink_changed(ink: float, max_ink: float)
 
 const CELL := 4.8              # metres a cell, a side (the prototype's 48 px)
 const SIGHT := 25.0            # metres of fog cleared round the boat (the prototype's 220 px)
+const MAX_INK := 400.0         # a full bar: about 185 m of sailing into new water (each metre opens ~2 cells)
+const INK_PER_CELL := 1.0      # ink spent charting one cell
+const START_INK := 400.0       # ink at the start of the game
+
+var ink := START_INK           # ink left
+var fog_material: ShaderMaterial   # the fog's screen effect (sea.gd hands it over): told where the boat is
 
 var cells := int(round(Land.WORLD_SIZE / CELL))   # cells a side: 210
 var image: Image               # one pixel a cell
@@ -115,8 +129,20 @@ func soften(i_min: int, i_max: int, j_min: int, j_max: int) -> void:
 			soft[j * cells + i] = int(round(total))
 
 
+## More ink (an ink pot): up to MAX_INK. What's in sight now is charted at once with it (the next reveal does
+## its sums again even if she hasn't moved).
+func add_ink(amount: float) -> void:
+	ink = minf(ink + amount, MAX_INK)
+	last_pos = Vector3(INF, 0.0, INF)
+	ink_changed.emit(ink, MAX_INK)
+
+
 ## Clears the fog round this point of the world. Only x and z count.
+## Charting costs ink (see INK at the top): a cell is cleared for good only while there's ink for it. The fog
+## shader always opens a circle round her, ink or not (`boat_spot`, sent here every call).
 func reveal(pos: Vector3) -> void:
+	if fog_material:
+		fog_material.set_shader_parameter("boat_spot", Vector2(pos.x, pos.z))
 	# 0. Moved less than a metre since the last time: nothing new can be in sight, skip the sums.
 	#    (The boat calls this 60 times a second; the cells are 4.8 m wide.)
 	if Vector2(pos.x - last_pos.x, pos.z - last_pos.z).length() < 1.0:
@@ -138,9 +164,12 @@ func reveal(pos: Vector3) -> void:
 				continue
 			if seen[j * cells + i] == 0:
 				continue
-			# 3. The cell's middle, in metres. Within SIGHT of the boat: now it's seen (black).
+			# 3. The cell's middle, in metres. Within SIGHT of the boat and ink for it: now it's charted (black).
 			var middle := Vector2((i + 0.5) * CELL - half, (j + 0.5) * CELL - half)
 			if middle.distance_to(Vector2(pos.x, pos.z)) <= SIGHT:
+				if ink < INK_PER_CELL:
+					continue                  # no ink: seen only while she's there (the shader's circle), not charted
+				ink -= INK_PER_CELL
 				seen[j * cells + i] = 0
 				box = Rect2i(i, j, 1, 1) if not changed else box.merge(Rect2i(i, j, 1, 1))
 				seen_box = Rect2i(i, j, 1, 1) if not seen_box.has_area() else seen_box.merge(Rect2i(i, j, 1, 1))
@@ -148,6 +177,7 @@ func reveal(pos: Vector3) -> void:
 	# 4. Only when something new was seen: blur again the cells that changed and the ones round them (as far as
 	#    the ring reaches), then send the picture to the graphics card.
 	if changed:
+		ink_changed.emit(ink, MAX_INK)        # ink was spent (only charting spends it)
 		var margin := kernel_reach            # as far as the blur reaches
 		soften(box.position.x - margin, box.end.x + margin, box.position.y - margin, box.end.y + margin)
 		send_picture()

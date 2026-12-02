@@ -110,6 +110,8 @@ func why_not() -> String:
 		return "no_item"
 	if item.to_purse:
 		return ""                                    # coins: they go into the purse, they need no room in the hold
+	if item.to_ink:
+		return "ink_full" if Fog.ink >= Fog.MAX_INK else ""   # ink: into the bar, unless it's full (then it stays)
 	var after: Array[String] = Inventory.items.duplicate()
 	for i in count:
 		after.append(item.id)
@@ -125,6 +127,8 @@ func why_not() -> String:
 func take(boat: Node3D) -> void:
 	if item.to_purse:
 		take_coins(boat)
+	elif item.to_ink:
+		take_ink(boat)
 	else:
 		Inventory.add(item.id, count)
 	if price > 0:
@@ -140,6 +144,18 @@ func take(boat: Node3D) -> void:
 ## coins: the boat's ItemShow, item_show.gd).
 func take_coins(boat: Node3D) -> void:
 	Inventory.add_coins(count)
+	show_over_boat(boat)
+
+
+## Ink (ink.tres, `to_ink`): `count` of it into the ink bar (fog.gd), not the hold; shown over her as the coins.
+func take_ink(boat: Node3D) -> void:
+	Fog.add_ink(count)
+	show_over_boat(boat)
+
+
+## The sound of something coming aboard and its icon rising over the boat (her ItemShow, item_show.gd), for the
+## things that don't go into the hold (coins, ink), so the boat doesn't hear "came aboard" by itself.
+func show_over_boat(boat: Node3D) -> void:
 	Sfx.came_aboard()
 	var shower := boat.get_node_or_null("ItemShow")
 	if shower:
