@@ -293,7 +293,7 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   the top) for Enrico to redraw. No sound (Enrico: only the anchor and the wheel). On the clouds' render layer (2),
   so the clouds' shadow map sees them and they cast a shadow like the clouds (refreshed 10 times a second; it falls
   as if they were at the clouds' height, and thin strokes vanish in the map's 0.6 m pixels).
-- **Fog of war** (`Fog` autoload, `Assets/Landscape/world/fog.gd`, as the prototype's): the map in cells of `CELL`
+- **Fog of war** (**off now**, Enrico, Dec 2026: `sea.gd` export `fog_on` false, so the fog's screen quad is never made and the whole map shows; the `Fog` autoload still counts seen cells and ink; tick `fog_on` on a level's `Sea` to bring it back) (`Fog` autoload, `Assets/Landscape/world/fog.gd`, as the prototype's): the map in cells of `CELL`
   4.8 m (210 a side); a cell is seen for good once her middle comes within `SIGHT` 22 m of it (`Fog.reveal`, called
   by `boat.gd` every physics frame; it does its sums only once she has moved 1 m since the last time, `last_pos`). Kept in `Fog.image` (L8, 1 px a cell, white = fog), sent to `Fog.texture` only
   when a cell changes. Drawn as a **screen effect** (Enrico: it must cover 3D objects too):

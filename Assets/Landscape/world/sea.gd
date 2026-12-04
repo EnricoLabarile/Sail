@@ -37,6 +37,10 @@ extends MeshInstance3D
 		show_shore_waves = value
 		use_shore_picture()
 
+# The fog of war on screen at all (Enrico, Dec 2026: off). Off = no fog quad is made: the whole map shows.
+# Read once at start; the Fog autoload still keeps track of what she has seen (and the ink) behind the scenes.
+@export var fog_on := false
+
 # The fog of war's soft edge: metres it shades off over. 0 = as it comes (about one cell).
 # Sent to the Fog when it changes (also while the game runs, from the Inspector), not every frame: the Fog blurs
 # its own picture once (fog.gd set_falloff), so the fog shader reads it only once a pixel (it's cheaper).
@@ -66,7 +70,8 @@ func _ready() -> void:
 	texture_angle = deg_to_rad(Wind.from_deg + texture_turn_deg)   # start already facing the wind
 	sea_material.set_shader_parameter("wind_angle", texture_angle)   # and tell the shader so (_process sends it
 	sea_material.set_shader_parameter("wind_offset", texture_offset) # again only when the wind turns)
-	add_fog()
+	if fog_on:
+		add_fog()
 	match_deep_water_to_shallows.call_deferred()   # deferred: after the boat's _ready (she joins her group there)
 
 
