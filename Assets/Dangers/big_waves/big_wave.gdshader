@@ -6,11 +6,17 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 stencil_mode read, compare_not_equal, 1;   // not over the boat's inside (boat_mask.gdshader writes 1 there)
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D sheet : source_color, filter_nearest, repeat_disable;
 uniform int frames_x = 4;
 uniform int frames_y = 4;
 uniform int frame = 0;
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	vec2 cell = vec2(float(frame % frames_x), float(frame / frames_x));

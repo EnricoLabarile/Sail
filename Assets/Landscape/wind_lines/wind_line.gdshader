@@ -7,6 +7,7 @@
 // The dither then turns the ink into dots.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;   // no light; seen from both sides; hides nothing behind it
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform float progress = 0.0;       // 0 = just born, 1 = gone (wind_lines.gd counts it up)
 uniform float plane_length = 6.0;   // the rectangle's size in metres (the same as its mesh)
@@ -16,6 +17,11 @@ uniform float wave_height = 0.2;    // how far the line bends to either side, in
 uniform float wave_length = 9.0;    // metres for one whole bend there and back
 uniform float seed = 0.0;           // a different number for each line, so they don't all bend alike
 uniform float alpha = 0.85;         // how dark the ink is
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	// 1. Where this pixel is on the rectangle, in metres: along the line and across it (0 = the middle).

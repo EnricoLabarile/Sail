@@ -6,6 +6,7 @@
 // (In Unreal: an unlit masked sprite material with a Flipbook node, clipped below a world height.)
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;   // no light; both faces; it hides nothing behind it
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D sheet : source_color, filter_nearest, repeat_disable;   // the picture (or sheet of frames)
 uniform int frames_x = 1;          // frames across the sheet…
@@ -22,6 +23,8 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	// The point's height in the world: the imp's height plus how far up the (camera-facing) picture it is.
 	world_height = MODEL_MATRIX[3].y + INV_VIEW_MATRIX[0].y * VERTEX.x + INV_VIEW_MATRIX[1].y * VERTEX.y;
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

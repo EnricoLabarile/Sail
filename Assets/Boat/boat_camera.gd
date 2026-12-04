@@ -26,6 +26,20 @@ extends Camera3D
 @export var shake_strength := 0.5    # metres the view jumps about at first, when she's hurt
 @export var shake_time := 0.3        # seconds the shake lasts, dying away
 @export var outline_width := 1.5     # the ink outline round her, in phone points (0 = no outline)
+## THE CURVED WORLD in the materials (Enrico, Dec 2026, Animal Crossing's "rolling log"): how much the world bends
+## away north and south of the point the camera looks at. Metres of drop for every metre squared: at 0.004 the ground
+## 50 m away is 10 m lower. 0 = flat. It's the Shader Global "world_curve", which every world shader reads through
+## Assets/Post_Process/curved_world/curved_world.gdshaderinc; set here when the game starts (and live, from the
+## Remote tree), while in the editor it stays 0 so the scenes are edited flat. Only the look bends.
+@export_range(0.0, 0.02, 0.0005) var world_curve := 0.004:
+	set(value):
+		world_curve = value
+		if is_inside_tree() and not Engine.is_editor_hint():
+			RenderingServer.global_shader_parameter_set("world_curve", world_curve)
+## Things just past the top of the screen come into view once the far ground drops, but Godot would skip drawing
+## them, as it decides from where they are without the bend. So every model is told to count as this many metres
+## bigger when Godot checks whether it's in view (extra_cull_margin): a bit more is drawn, nothing pops in.
+@export var curve_cull_margin := 40.0
 
 var focus := Vector3.ZERO            # the point on the water it looks at (it trails behind her)
 var close_up_requests := 0           # how many things want the closer view now (a floating shop she's at, say)
@@ -44,6 +58,7 @@ func _ready() -> void:
 	focus = boat.global_position     # it starts right over her
 	distance = target_distance()     # it starts at the right distance, no easing at the very start
 	add_outline()
+	start_curve()
 
 
 func _process(dt: float) -> void:
@@ -54,6 +69,8 @@ func _process(dt: float) -> void:
 	var t := deg_to_rad(tilt_deg)
 	global_position = focus + Vector3(0.0, cos(t), sin(t)) * distance
 	global_rotation = Vector3(-(PI / 2.0 - t), 0.0, 0.0)
+	# The curved world's middle: the point it looks at (the shaders bend round it).
+	RenderingServer.global_shader_parameter_set("curve_focus", focus)
 
 
 # ---- what the boat calls ----
@@ -151,3 +168,30 @@ func add_outline() -> void:
 	screen.extra_cull_margin = 16384.0         # never skipped as "out of view" (the shader moves it)
 	screen.position = Vector3(0.0, 0.0, -1.0)  # just in front of the camera
 	add_child(screen)
+
+
+## The curved world switched on (see world_curve): its strength sent to the shaders, and every model in the level,
+## now and whenever one is added later (a bomb, a pickup…), told to count as bigger when Godot checks if it's in view.
+func start_curve() -> void:
+	RenderingServer.global_shader_parameter_set("world_curve", world_curve)
+	RenderingServer.global_shader_parameter_set("curve_focus", focus)
+	widen_culling(get_tree().root)
+	get_tree().node_added.connect(_on_node_added)
+
+
+## Every model under `node` (it and all inside it) counts as curve_cull_margin metres bigger for the in-view check.
+func widen_culling(node: Node) -> void:
+	if node is GeometryInstance3D:
+		_widen(node)
+	for child in node.get_children():
+		widen_culling(child)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is GeometryInstance3D:
+		_widen(node)
+
+
+func _widen(model: GeometryInstance3D) -> void:
+	model.extra_cull_margin = maxf(model.extra_cull_margin, curve_cull_margin)
+

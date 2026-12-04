@@ -17,6 +17,8 @@ extends Node3D
 const INK := Color("1b1a17")
 const PAPER := Color("ebe7dc")
 const MAX_LINKS := 60                 # the most links ever drawn (the chain can't get longer than this × link_step)
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
+const CURVED_UNLIT := preload("res://Assets/Post_Process/curved_world/curved_unlit.gdshader")   # see-through, bends with the curved world
 const MAX_RIPPLES := 4                # rings on the water at the same time, at most
 
 @export var bow_height := 0.4         # metres above the water where the chain leaves her bow
@@ -94,9 +96,9 @@ func make_links() -> void:
 	mesh.outer_radius = link_size
 	mesh.rings = 10
 	mesh.ring_segments = 4
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = INK
+	var material := ShaderMaterial.new()
+	material.shader = CURVED_CUTOUT                  # solid ink that bends with the curved world
+	material.set_shader_parameter("albedo_color", INK)
 	mesh.material = material
 	for i in MAX_LINKS:
 		var link := MeshInstance3D.new()
@@ -158,10 +160,9 @@ func make_ripples() -> void:
 		ring.mesh = mesh
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# Each ring its own material, so each fades on its own.
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.albedo_color = PAPER
+		var material := ShaderMaterial.new()                     # see-through, no light, bends with the curved world
+		material.shader = CURVED_UNLIT
+		material.set_shader_parameter("albedo_color", PAPER)
 		material.render_priority = 1                             # after the sea (like the wake)
 		ring.material_override = material
 		add_child(ring)
@@ -196,7 +197,7 @@ func update_ripples(dt: float, anchor: Vector3) -> void:
 		ring.global_transform = Transform3D(Basis().scaled(Vector3(radius, 0.05, radius)),
 				Vector3(anchor.x, ripple_height, anchor.z))
 		var alpha := clampf((1.0 - share) * 2.0, 0.0, 1.0)       # full for the first half, then fading
-		(ring.material_override as StandardMaterial3D).albedo_color = Color(PAPER, alpha)
+		(ring.material_override as ShaderMaterial).set_shader_parameter("albedo_color", Color(PAPER, alpha))
 
 
 ## Hides (or shows) every link and ring at once.

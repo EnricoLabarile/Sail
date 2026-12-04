@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Assets/Items/pickup/pickup.gd" id="1_item"]
+[ext_resource type="Shader" uid="uid://dpmtec8ey6kej" path="res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader" id="curved_cutout_shader"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_disc"]
-shading_mode = 0
-albedo_color = Color(0.922, 0.906, 0.863, 1)
+[sub_resource type="ShaderMaterial" id="Mat_disc"]
+shader = ExtResource("curved_cutout_shader")
+shader_parameter/albedo_color = Color(0.922, 0.906, 0.863, 1)
 
 [sub_resource type="CylinderMesh" id="Mesh_disc"]
 material = SubResource("Mat_disc")
@@ -14,9 +15,9 @@ height = 0.1
 radial_segments = 24
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="Mat_rim"]
-shading_mode = 0
-albedo_color = Color(0.106, 0.102, 0.09, 1)
+[sub_resource type="ShaderMaterial" id="Mat_rim"]
+shader = ExtResource("curved_cutout_shader")
+shader_parameter/albedo_color = Color(0.106, 0.102, 0.09, 1)
 
 [sub_resource type="CylinderMesh" id="Mesh_rim"]
 material = SubResource("Mat_rim")

@@ -93,7 +93,7 @@ func _ready() -> void:
 		_make_editor_disc()
 		return
 	bubble.material_override = bubble.material_override.duplicate()   # its own copy: each NPC fades on its own
-	usual_picture = bubble.material_override.albedo_texture
+	usual_picture = bubble.material_override.get_shader_parameter("albedo_texture")
 	_set_bubble_alpha(0.0)
 	set_process(false)    # nothing to do until the boat comes near (the sensor switches it on: see _wake)
 	set_physics_process(false)    # no drifting until the hook lets it go (on_released)
@@ -279,13 +279,13 @@ func _stop_drifting() -> void:
 
 
 func _set_bubble_picture(picture: Texture2D) -> void:
-	var material: StandardMaterial3D = bubble.material_override
-	material.albedo_texture = picture
+	var material: ShaderMaterial = bubble.material_override   # curved_unlit.gdshader (it bends with the curved world)
+	material.set_shader_parameter("albedo_texture", picture)
 
 
 func _set_bubble_alpha(alpha: float) -> void:
-	var material: StandardMaterial3D = bubble.material_override
-	material.albedo_color.a = alpha
+	var material: ShaderMaterial = bubble.material_override
+	material.set_shader_parameter("albedo_color", Color(1.0, 1.0, 1.0, alpha))
 
 
 ## The sensor's cylinder (and the editor's disc) follow talk_radius.

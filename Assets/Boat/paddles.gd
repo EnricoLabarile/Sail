@@ -84,6 +84,7 @@ signal overheated
 @export var overheat_spread := 1.0     # metres a second it wanders sideways (a wider plume)
 @export_group("")
 
+const CURVED_UNLIT := preload("res://Assets/Post_Process/curved_world/curved_unlit.gdshader")   # see-through, bends with the curved world
 const MAX_PUFFS := 70                  # puffs in the air at the same time, at most
 
 var heat := 0.0           # how hot she is, 0..max_heat
@@ -346,10 +347,9 @@ func make_puffs() -> void:
 		puff.top_level = true
 		puff.visible = false
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.albedo_color = Color.WHITE
+		var material := ShaderMaterial.new()         # see-through, no light, bends with the curved world
+		material.shader = CURVED_UNLIT
+		material.set_shader_parameter("albedo_color", Color.WHITE)
 		material.render_priority = 2                 # among the see-through things, after the sea and the wake
 		puff.material_override = material
 		add_child(puff)
@@ -397,7 +397,7 @@ func update_steam(dt: float) -> void:
 		puff.scale = Vector3.ONE * radius
 		# Solid for its first half, then it fades away (smoothstep: a soft start and end to the fading).
 		var fade := 1.0 - smoothstep(0.5, 1.0, age)
-		(puff.material_override as StandardMaterial3D).albedo_color.a = steam_alpha * fade
+		(puff.material_override as ShaderMaterial).set_shader_parameter("albedo_color", Color(1.0, 1.0, 1.0, steam_alpha * fade))
 
 
 ## One puff out of the chimney (SmokeAttach; a hair to one side or the other, at random), using a free one of the

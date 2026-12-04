@@ -5,6 +5,7 @@
 // (In Unreal: an unlit translucent sprite material with a Flipbook node, frame chosen from Blueprint.)
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;   // no light; both faces; it hides nothing behind it
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D sheet : source_color, filter_linear, repeat_disable;   // the sheet of frames
 uniform int frames_x = 4;   // frames across the sheet…
@@ -21,6 +22,8 @@ void vertex() {
 		INV_VIEW_MATRIX[1] * node_scale.y,
 		INV_VIEW_MATRIX[2] * node_scale.z,
 		MODEL_MATRIX[3]);
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

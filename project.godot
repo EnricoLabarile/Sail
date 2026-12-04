@@ -77,3 +77,11 @@ sun_direction={
 "type": "vec3",
 "value": Vector3(-0.25, 0.94, -0.25)
 }
+world_curve={
+"type": "float",
+"value": 0.0
+}
+curve_focus={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

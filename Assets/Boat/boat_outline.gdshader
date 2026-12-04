@@ -7,6 +7,7 @@
 shader_type spatial;
 // unshaded: no light; depth_test_disabled: always drawn, over everything; depth_draw_never: no depth.
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 // The depth of what's on screen (0.0 = nothing there: Godot 4 counts depth backwards, 0 is the far end).
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
@@ -35,7 +36,8 @@ bool boat_at(vec2 uv, mat4 inv_projection, mat4 inv_view) {
 	vec4 view = inv_projection * vec4(ndc, 1.0);
 	view.xyz /= view.w;
 	vec3 world = (inv_view * vec4(view.xyz, 1.0)).xyz;
-	return world.y > water_level;
+	// The curved world lowered it (curved_world.gdshaderinc): its height before that is what counts.
+	return world.y + curve_drop(world) > water_level;
 }
 
 void fragment() {

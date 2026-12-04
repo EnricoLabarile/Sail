@@ -2,6 +2,8 @@
 @icon("res://Assets/Inventory/icons/bomb.png")
 class_name Destructible
 extends Node3D
+
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
 ## DESTRUCTIBLE: a COMPONENT that lets bombs break whatever it's put in (Enrico: like the Towable, an Actor Component
 ## in Unreal). Add it as a child of the thing (select it, "Add Child Node", look for "Destructible") and put it where
 ## the thing's middle is: the area a blast must reach is drawn round THIS node (a red shape in the editor), so you
@@ -45,7 +47,7 @@ var hearts := 1.0
 var broken := false
 var blink_left := 0.0
 var thing: Node3D                    # the parent: what breaks
-var black: StandardMaterial3D        # the blink: an unshaded black laid over every mesh of the thing
+var black: ShaderMaterial           # the blink: an unshaded black laid over every mesh of the thing
 var _editor_shape: MeshInstance3D = null
 
 
@@ -56,9 +58,9 @@ func _ready() -> void:
 	thing = get_parent() as Node3D
 	hearts = max_hearts
 	add_to_group("bomb_targets")     # so a blast checks it (bomb.gd explode)
-	black = StandardMaterial3D.new()
-	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	black.albedo_color = Color.BLACK
+	black = ShaderMaterial.new()
+	black.shader = CURVED_CUTOUT     # plain solid black that bends with the curved world, like the thing under it
+	black.set_shader_parameter("albedo_color", Color.BLACK)
 	set_process(false)               # nothing to do until it's hit (then only while it blinks)
 
 

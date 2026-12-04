@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dgd6q33l7nrmj" path="res://Assets/Items/bomb/bomb.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://dwxakh3cdbnlq" path="res://Assets/Boat/projectile/stone.gdshader" id="2_shader"]
 [ext_resource type="Texture2D" uid="uid://dnjbqvgn0t2wg" path="res://Assets/Items/bomb/bomb.png" id="3_sheet"]
+[ext_resource type="Shader" uid="uid://bvu17dgy2dhn8" path="res://Assets/Post_Process/curved_world/curved_unlit.gdshader" id="curved_unlit_shader"]
 
 [sub_resource type="ShaderMaterial" id="Mat_bomb"]
 render_priority = 2
@@ -16,11 +17,10 @@ shader_parameter/frame = 0
 size = Vector2(1.6, 1.6)
 center_offset = Vector3(0, 0.8, 0)
 
-[sub_resource type="StandardMaterial3D" id="Mat_blast"]
+[sub_resource type="ShaderMaterial" id="Mat_blast"]
 render_priority = 2
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.92, 0.9, 0.86, 1)
+shader = ExtResource("curved_unlit_shader")
+shader_parameter/albedo_color = Color(0.92, 0.9, 0.86, 1)
 
 [sub_resource type="CylinderMesh" id="Mesh_blast"]
 top_radius = 1.0
@@ -29,11 +29,10 @@ height = 0.01
 radial_segments = 24
 rings = 0
 
-[sub_resource type="StandardMaterial3D" id="Mat_trail"]
+[sub_resource type="ShaderMaterial" id="Mat_trail"]
 render_priority = 1
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
+shader = ExtResource("curved_unlit_shader")
+shader_parameter/use_vertex_color = true
 
 [sub_resource type="CylinderMesh" id="Mesh_trail"]
 material = SubResource("Mat_trail")

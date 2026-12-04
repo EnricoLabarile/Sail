@@ -9,6 +9,7 @@
 shader_type spatial;
 // unshaded: no light; depth_test_disabled: drawn over everything; depth_draw_never: changes no depth.
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 // The fog picture (one pixel a cell, white = not seen yet), stretched smoothly over the whole map.
 uniform sampler2D fog_tex : filter_linear, hint_default_black;
@@ -40,9 +41,16 @@ void fragment() {
 	vec2 ndc = SCREEN_UV * 2.0 - 1.0;
 	vec3 a = screen_to_world(ndc, 0.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 	vec3 b = screen_to_world(ndc, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
-	// 2. Where that line meets the water (height 0): how far along from a to b the height drops to 0.
-	float along = a.y / (a.y - b.y);
-	vec3 water = mix(a, b, along);
+	// 2. Where that line meets the water (height 0). The sea is bent by the curved world (curved_world.gdshaderinc),
+	//    so the meeting point is worked out on the bent sea; its x and z are those of the flat map.
+	// From the camera's eye out through this pixel (toward whichever of the two points is further away).
+	vec3 eye = INV_VIEW_MATRIX[3].xyz;
+	vec3 far_point = distance(a, eye) > distance(b, eye) ? a : b;
+	vec4 meet = meet_curved_sea(eye, far_point - eye, 0.0);
+	vec3 water = meet.xyz;
+	if (meet.w < 0.5) {
+		discard;   // past the world's edge (only sky there): no fog
+	}
 	// 3. That point on the fog picture: the map's middle (home, 0, 0) is the picture's middle.
 	vec2 uv = water.xz / world_size + 0.5;
 	float fog = texture(fog_tex, uv).r;    // 1 = in fog, 0 = seen

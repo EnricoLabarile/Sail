@@ -10,6 +10,7 @@ shader_type spatial;
 render_mode unshaded;
 // The stencil: draw only where the stencil buffer is NOT 1 (1 = the boat's mask was drawn there).
 stencil_mode read, compare_not_equal, 1;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform vec4 sea_color : source_color = vec4(0.91, 0.91, 0.91, 1.0);   // the water's grey (tints the texture)
 
@@ -159,6 +160,8 @@ vec3 zone_flipbook(sampler2D sheet, vec2 p, float tile, float frames_a_second) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

@@ -6,6 +6,7 @@
 [ext_resource type="Shader" uid="uid://cun5pmnoonaa0" path="res://Assets/Boat/toon_shade.gdshader" id="3_toon"]
 [ext_resource type="Resource" path="res://Assets/Inventory/items/bomb.tres" id="4_bomb"]
 [ext_resource type="Resource" path="res://Assets/Inventory/items/fish.tres" id="6_fish"]
+[ext_resource type="Shader" uid="uid://dpmtec8ey6kej" path="res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader" id="curved_cutout_shader"]
 
 [sub_resource type="ShaderMaterial" id="Mat_raft"]
 render_priority = 0
@@ -17,14 +18,10 @@ shader_parameter/base_color = Color(0.55, 0.45, 0.35, 1)
 material = SubResource("Mat_raft")
 size = Vector3(4, 0.4, 3)
 
-[sub_resource type="StandardMaterial3D" id="Mat_merchant"]
-transparency = 2
-alpha_scissor_threshold = 0.5
-alpha_antialiasing_mode = 0
-cull_mode = 2
-shading_mode = 0
-albedo_texture = ExtResource("2_merchant")
-texture_filter = 0
+[sub_resource type="ShaderMaterial" id="Mat_merchant"]
+shader = ExtResource("curved_cutout_shader")
+shader_parameter/albedo_texture = ExtResource("2_merchant")
+shader_parameter/alpha_cut = 0.5
 
 [sub_resource type="QuadMesh" id="Mesh_merchant"]
 material = SubResource("Mat_merchant")

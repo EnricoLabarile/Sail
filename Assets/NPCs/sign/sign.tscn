@@ -1,10 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://v3vso8b52t23" path="res://Assets/NPCs/npc/npc.tscn" id="1_npc"]
+[ext_resource type="Shader" uid="uid://dpmtec8ey6kej" path="res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader" id="curved_cutout_shader"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_wood"]
-shading_mode = 0
-albedo_color = Color(0.55, 0.42, 0.28, 1)
+[sub_resource type="ShaderMaterial" id="Mat_wood"]
+shader = ExtResource("curved_cutout_shader")
+shader_parameter/albedo_color = Color(0.55, 0.42, 0.28, 1)
 
 [sub_resource type="BoxMesh" id="Mesh_post"]
 material = SubResource("Mat_wood")

@@ -1,5 +1,7 @@
 @tool
 extends Node3D
+
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
 ## A PICKUP: one kind of item (an ItemData: bomb, hook, jar…) floating on the water on a paper disc, bobbing.
 ## When the boat comes within `reach` (its Sensor, an Area3D like a Trigger Volume, feels her SpotSensor) it's
 ## MAGNETISED (Enrico): it flies to her, quicker and quicker, and once it reaches her middle it goes into the
@@ -213,9 +215,9 @@ func _make_picture() -> void:
 func _show_icon() -> void:
 	if picture == null:
 		return
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = item.icon if item else null
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# A solid cut-out picture that bends with the curved world (curved_unlit_cutout.gdshader: unshaded, nearest,
+	# pixels either drawn whole or not at all).
+	var material := ShaderMaterial.new()
+	material.shader = CURVED_CUTOUT
+	material.set_shader_parameter("albedo_texture", item.icon if item else null)
 	picture.material_override = material

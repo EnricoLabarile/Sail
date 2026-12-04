@@ -1,5 +1,7 @@
 class_name Boat
 extends CharacterBody3D
+
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
 ## The player's boat (like a Pawn in Unreal): the paddle wheels drive her (paddles.gd, worked by the throttle lever),
 ## the current carries her, she turns with the rudder and stops at anchor. Every other script reaches her as
 ## `Boat.current` (below; like GetPlayerPawn in Unreal); the wheel (ui/helm) sets her rudder; Space works the paddles and the anchor. Her camera (boat_camera.gd, on the Camera3D node) follows her.
@@ -212,7 +214,7 @@ var home_position := Vector3.ZERO   # where she starts (home): read at start, sh
 var home_turn := 0.0                # and which way she faced there (rotation.y)
 var water_mask: ShaderMaterial      # the mask on her inside (see add_water_mask)
 var masked_meshes: Array[MeshInstance3D] = []   # the meshes that wear it
-var black_material: StandardMaterial3D           # plain black, worn by all her meshes while she blinks (overheated)
+var black_material: ShaderMaterial              # plain black, worn by all her meshes while she blinks (overheated)
 var fishing_spots_under: Array[Node3D] = []     # the fishing spots she's over now (usually none or one)
 
 # The parts the code moves. find_child("Name") looks for a node with that name anywhere inside the boat
@@ -286,9 +288,13 @@ const DROP_SHADOW_CODE := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 stencil_mode read, compare_not_equal, 1;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"
 uniform vec4 shadow_color : source_color = vec4(0.106, 0.102, 0.090, 1.0);
 uniform float opacity = 0.55;
 uniform float softness = 0.6;
+void vertex() {
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);   // the curved world
+}
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;                       // -1..1 across the plane: the oval is the circle of radius 1
 	float r = length(p);
@@ -1055,9 +1061,9 @@ func hit_by_enemy(hearts: float) -> void:
 ## in Unreal: a list of steps (callbacks and waits) played one after the other.
 func blink_black() -> void:
 	if black_material == null:
-		black_material = StandardMaterial3D.new()
-		black_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		black_material.albedo_color = Color.BLACK
+		black_material = ShaderMaterial.new()
+		black_material.shader = CURVED_CUTOUT        # plain solid black that bends with the curved world
+		black_material.set_shader_parameter("albedo_color", Color.BLACK)
 	var tween := create_tween()
 	for i in overheat_blinks:
 		tween.tween_callback(set_black.bind(true))

@@ -121,9 +121,9 @@ speed. (Alternative to ram and traps: a **bomb**, dropped (now off the bow) with
 For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are gone**, like the slingshot before).
 
 ## Keeping the project folder clean (Enrico's rules)
-- **Before creating any new file, show Enrico where it will go and wait for his ok** (Enrico's rule, Oct 2026): list
-  each new file with its full `res://` path (and any new folder) first, so he can check the folder structure; create
-  them only after his yes. (Files outside the game, e.g. `art_src/` scripts, too.)
+- **New files: no need to ask any more** (Enrico, Dec 2026: "d'ora in poi non mi chiedere più l'ok per creare asset
+  nuovi"): create them where the layout below says, and list their `res://` paths in the reply. (Before, he wanted
+  each new file's path shown first and his ok awaited.)
 - **The layout now (Enrico chose it, Oct 2026)**: everything under `Assets/`, by part: `Assets/Boat/` (`boat/boat.tscn`,
   `boat.gd`; `boat_test.tscn`, the test scene), `Assets/Landscape/world/` (the sea), `Assets/Post_Process/dither/`,
   `Assets/UI/` (`helm.tscn`, the wheel), `Assets/Scenes/` (`Overworld.tscn`, the main scene, which `run/main_scene`
@@ -595,15 +595,37 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   3D world (the controls at 95 stay sharp) and the dither (100) turns the blur into dots. Knobs on `GameView`:
   `tilt_shift_on` (**off**, Enrico, Nov 2026: it cost ~a quarter of the frame and barely shows), `tilt_top` 0.35, `tilt_bottom` 0.4 (share of the screen's height), `tilt_blur` 6 (game-view pixels
   at the edge). After the dither it reads only faintly (sharp lines like the shore foam soften; smooth greys don't change).
-- **Curved world** (Enrico, Dec 2026: Animal Crossing's "rolling log" look; a screen effect he chose over bending
-  every material's vertices): `Assets/Post_Process/curved_world/curved_world.gdshader`, a canvas shader reading
+- **Curved world, screen version** (Enrico, Dec 2026: Animal Crossing's "rolling log" look; the first version, now
+  **off**, the material version below replaced it; keep both): `Assets/Post_Process/curved_world/curved_world.gdshader`, a canvas shader reading
   `hint_screen_texture` on a full-screen ColorRect that `game_view.gd` makes at start on CanvasLayer `CURVE_LAYER` 91
   inside the view (after the world and the tilt-shift 90, under the controls 95, which stay straight, and the dither
   100). Above `curve_from` (share of the screen's height from the top, 0.5: the boat's row is untouched) each row
   shows the flat picture from further up, `up + strength × up²`, so the far ground is squeezed and drops; past the
-  picture's top, `sky_color` (paper-ish). Knobs on `GameView`: `curve_on` (on), `curve_strength` 0.4 (0–2), `curve_from`,
+  picture's top, `sky_color` (paper-ish). Knobs on `GameView`: `curve_on` (**off**), `curve_strength` 0.4 (0–2), `curve_from`,
   `sky_color`, live (setters → `_update_curve`). Things pinned over the world by `unproject_position` (item show, talk
   bubbles, price tags) aren't bent, so near the top they sit a little off.
+- **Curved world, material version** (Enrico, Dec 2026: the real 3D bend, **on**): every world shader includes
+  `Assets/Post_Process/curved_world/curved_world.gdshaderinc` (a Material Function) and ends its `vertex()` with
+  `POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);`: a vertex
+  **north** of the camera's focus drops by `world_curve` × (metres north)²; south of it the world stays flat (bending it
+  too opened a band of sky at the bottom). Only the look: collisions, `Land`, the game's sums stay flat. Two **Shader
+  Globals** (project.godot): `world_curve` (0 = flat, so the editor is flat) and `curve_focus`; `boat_camera.gd` sets
+  them in the game (exports **`world_curve`** 0.004, live, and `curve_cull_margin` 40 m: every GeometryInstance3D,
+  now and added later (`node_added`), gets at least that `extra_cull_margin`, or things that dropped into view at the
+  top would be culled) and sends `curve_focus` every frame. StandardMaterial3D can't bend (no vertex code), so the
+  world's ones became ShaderMaterials of **`curved_unlit.gdshader`** (see-through: `albedo_color`, `albedo_texture`
+  nearest / `albedo_texture_smooth` linear, `use_vertex_color`, `uv_scale` / `uv_offset`; clouds, wake, bomb blast and
+  trail, maelstrom, NPC bubble, anchor rings, smoke) or **`curved_unlit_cutout.gdshader`** (solid, writes depth, so the
+  outline goes round it: + `alpha_cut` 0.5; urchin, spike, key, mine, merchant, raft, pickup disc / rim / icon, lever
+  and tow ropes, sign, anchor chain, the boat's black blink, the Destructible's black overlay); scripts set them with
+  `set_shader_parameter("albedo_color", …)`. **New world materials must be curved too** (a ShaderMaterial of one of
+  those two, or an own shader with the include and the POSITION line), or they float unbent. Editor-only helpers
+  (render_priority 10, no depth test), the fireball's debug ring, the debug overlay's grey sea, the (off) boat sprite and
+  the bakers stay StandardMaterial3D. The sea's PlaneMesh is subdivided 125 × 125 (8 m) so it can bend. The screen
+  effects follow it: `fog.gdshader` and `cloud_shadow.gdshader` cast the line of sight from the camera's eye onto the
+  bent sea (`meet_curved_sea`, a quadratic north of the focus, the flat plane south of it; no hit = sky beyond the
+  world's edge: no fog / shadow), `boat_outline.gdshader` adds `curve_drop` back before its water-line test. Behind the
+  dropping world the view's clear colour shows (the sky).
 - **Smooth movement: physics interpolation** (Enrico: choppy on the phone; Project Settings > Physics > Common >
   Physics Interpolation, on): she moves in `_physics_process` (60 Hz) but the phone draws at its own uneven pace, so
   her drawn position jumped 0 or 2 ticks a frame (measured with real frame times: 2.5–4.5 m/s on screen for a steady

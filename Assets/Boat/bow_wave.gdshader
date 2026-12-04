@@ -6,12 +6,18 @@
 // (In Unreal: a translucent unlit material with a Flipbook node.)
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;   // no light; both faces; it doesn't hide what's behind
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D wave_tex : source_color, filter_linear, repeat_disable;   // the flipbook picture
 uniform int frames_x = 4;       // frames across the picture…
 uniform int frames_y = 4;       // …and down
 uniform float frame = 0.0;      // the frame to show now (set by boat.gd; counted round)
 uniform float strength : hint_range(0.0, 1.0) = 1.0;   // how solid the whole wave is (set by boat.gd)
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	// Which frame, and where it sits in the picture (its column and row).

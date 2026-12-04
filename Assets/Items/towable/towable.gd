@@ -1,6 +1,8 @@
 @icon("res://Assets/Inventory/icons/hook.png")
 class_name Towable
 extends Node3D
+
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
 ## TOWABLE: a COMPONENT that makes whatever it's put in draggable with the hook (Enrico: like an Actor Component in
 ## Unreal, added to any actor). Add it as a child of anything that moves as one piece (a barrel, a key, an NPC on a
 ## raft…): select that node, "Add Child Node", look for "Towable". Leave it at the parent's middle (position 0, 0, 0).
@@ -205,9 +207,9 @@ static func place_strip(strip: Node3D, start: Vector3, end: Vector3, width: floa
 func make_rope() -> void:
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(1, 1)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color("1b1a17")
+	var material := ShaderMaterial.new()
+	material.shader = CURVED_CUTOUT                  # solid ink that bends with the curved world
+	material.set_shader_parameter("albedo_color", Color("1b1a17"))
 	material.render_priority = 2
 	mesh.material = material
 	rope = MeshInstance3D.new()

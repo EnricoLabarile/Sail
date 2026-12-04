@@ -2,15 +2,13 @@
 
 [ext_resource type="Script" uid="uid://iu0tywdgxwn5" path="res://Assets/NPCs/npc/npc.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bshvyyw2yf1bp" path="res://Assets/NPCs/npc/bubble.png" id="2_bubble"]
+[ext_resource type="Shader" uid="uid://bvu17dgy2dhn8" path="res://Assets/Post_Process/curved_world/curved_unlit.gdshader" id="curved_unlit_shader"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_bubble"]
+[sub_resource type="ShaderMaterial" id="Mat_bubble"]
 resource_local_to_scene = true
 render_priority = 2
-transparency = 1
-cull_mode = 2
-shading_mode = 0
-albedo_texture = ExtResource("2_bubble")
-texture_filter = 0
+shader = ExtResource("curved_unlit_shader")
+shader_parameter/albedo_texture = ExtResource("2_bubble")
 
 [sub_resource type="PlaneMesh" id="Mesh_bubble"]
 size = Vector2(5, 3.75)

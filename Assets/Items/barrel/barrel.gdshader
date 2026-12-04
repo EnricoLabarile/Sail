@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;   // no light; both faces; no ink outline round it
 // As the sea: never drawn where the boat's mask is (her inside, below the water line).
 stencil_mode read, compare_not_equal, 1;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D barrel_tex : source_color, filter_nearest, repeat_disable;   // the flipbook picture
 uniform int frames_x = 4;       // frames across the picture…
@@ -13,6 +14,11 @@ uniform int frames_y = 4;       // …and down
 uniform float fps = 8.0;        // frames a second
 uniform float phase = 0.0;      // where in the flipbook this barrel starts (a frame number, set by barrel.gd)
 uniform float alpha_cut = 0.5;  // see-through below this, solid above
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	// Which frame now, and where it sits in the picture (its column and row).

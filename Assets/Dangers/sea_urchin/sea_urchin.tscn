@@ -2,14 +2,13 @@
 
 [ext_resource type="Script" path="res://Assets/Dangers/sea_urchin/sea_urchin.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://Assets/Dangers/sea_urchin/sea_urchin.png" id="2_tex"]
+[ext_resource type="Shader" uid="uid://dpmtec8ey6kej" path="res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader" id="curved_cutout_shader"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_urchin"]
+[sub_resource type="ShaderMaterial" id="Mat_urchin"]
 render_priority = 2
-transparency = 2
-alpha_scissor_threshold = 0.5
-shading_mode = 0
-albedo_texture = ExtResource("2_tex")
-texture_filter = 0
+shader = ExtResource("curved_cutout_shader")
+shader_parameter/albedo_texture = ExtResource("2_tex")
+shader_parameter/alpha_cut = 0.5
 
 [sub_resource type="PlaneMesh" id="Mesh_urchin"]
 material = SubResource("Mat_urchin")

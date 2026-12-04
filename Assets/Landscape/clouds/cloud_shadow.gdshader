@@ -14,6 +14,7 @@
 shader_type spatial;
 // unshaded: no light; depth_test_disabled: drawn over everything; depth_draw_never: changes no depth.
 render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 // The depth of what's on screen (0.0 = nothing solid there, only the see-through sea).
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
@@ -46,11 +47,21 @@ void fragment() {
 	if (depth > 0.0) {
 		// Something solid here (land, boat): its depth tells where it is (the Compatibility renderer's way).
 		point = screen_to_world(ndc, depth * 2.0 - 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		point.y += curve_drop(point);   // back to its height before the curved world lowered it
 	} else {
-		// Only sea: follow the line of sight through this pixel down to the water (height 0), as the fog does.
+		// Only sea: follow the line of sight through this pixel down to the water (height 0), as the fog does,
+		// on the sea bent by the curved world (curved_world.gdshaderinc).
 		vec3 a = screen_to_world(ndc, 0.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		vec3 b = screen_to_world(ndc, 1.0, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
-		point = mix(a, b, a.y / (a.y - b.y));
+		// From the camera's eye out through this pixel (toward whichever of the two points is further away).
+		vec3 eye = INV_VIEW_MATRIX[3].xyz;
+		vec3 far_point = distance(a, eye) > distance(b, eye) ? a : b;
+		vec4 meet = meet_curved_sea(eye, far_point - eye, 0.0);
+		if (meet.w < 0.5) {
+			discard;   // past the world's edge (only sky there): no shadow
+		}
+		point = meet.xyz;
+		point.y = 0.0;
 	}
 	// 2. Up toward the sun to the clouds' height: the shadow falls shifted by sun_shift a metre of drop,
 	//    so the cloud over this point is back the other way, by the height still to climb.

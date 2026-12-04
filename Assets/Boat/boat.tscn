@@ -12,16 +12,16 @@
 [ext_resource type="Script" uid="uid://dh101stsv8184" path="res://Assets/Boat/boat_sprite/boat_sprite.gd" id="16_boat_sprite"]
 [ext_resource type="Texture2D" uid="uid://ryxqy87mbobk" path="res://Assets/Boat/boat_sprite/boat_sheet.png" id="17_boat_sheet"]
 [ext_resource type="PackedScene" uid="uid://d0jjf05v4qmj0" path="res://Assets/Boat/sm_boat_rudder_01_a.fbx" id="18_rudder"]
+[ext_resource type="Shader" uid="uid://bvu17dgy2dhn8" path="res://Assets/Post_Process/curved_world/curved_unlit.gdshader" id="curved_unlit_shader"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_hull"]
 radius = 1.0
 height = 5.6
 
-[sub_resource type="StandardMaterial3D" id="Mat_wake"]
+[sub_resource type="ShaderMaterial" id="Mat_wake"]
 render_priority = 1
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
+shader = ExtResource("curved_unlit_shader")
+shader_parameter/use_vertex_color = true
 
 [sub_resource type="CylinderMesh" id="Mesh_wake"]
 material = SubResource("Mat_wake")

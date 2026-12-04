@@ -143,8 +143,8 @@ func random_point_in_zone() -> Vector3:
 
 ## Sets how see-through both pictures are: 0 = invisible, 1 = solid.
 func set_fade(amount: float) -> void:
-	outer.material_override.albedo_color.a = amount
-	core.material_override.albedo_color.a = amount
+	outer.material_override.set_shader_parameter("albedo_color", Color(1.0, 1.0, 1.0, amount))
+	core.material_override.set_shader_parameter("albedo_color", Color(1.0, 1.0, 1.0, amount))
 	whirl.visible = amount > 0.0     # fully faded out: not drawn at all (cheaper)
 
 ## Makes the two pictures as big as their radii (the planes are 1 x 1 m: diameter = radius x 2).

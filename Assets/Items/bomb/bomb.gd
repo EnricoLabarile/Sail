@@ -32,6 +32,9 @@ enum Pattern { CROSS, DOUBLE_CROSS }   # 4 arms, or 8 (the diagonals too)
 @onready var blast: MeshInstance3D = $Blast       # the circle on the water round the bomb (a 1 m disc scaled to blast_radius)
 @onready var trail: CPUParticles3D = $Trail       # white dots it leaves on the water as it drifts (Enrico: shows which way it goes)
 
+const CURVED_UNLIT := preload("res://Assets/Post_Process/curved_world/curved_unlit.gdshader")   # see-through, bends with the curved world
+const BLAST_WHITE := Color(0.92, 0.9, 0.86)   # the blast's paper white (circle and arms)
+
 var time := 0.0          # seconds since it was dropped
 var exploded := false
 var picture_scale := Vector3.ONE   # the Picture's own scale, as set in bomb.tscn (the pulse goes round it)
@@ -72,8 +75,8 @@ func _process(dt: float) -> void:
 func show_circle(size: float, opacity: float) -> void:
 	blast.visible = opacity > 0.0
 	blast.scale = Vector3(blast_radius * size, 1.0, blast_radius * size)   # the disc is 1 m across its radius
-	var material: StandardMaterial3D = blast.material_override
-	material.albedo_color.a = opacity
+	var material: ShaderMaterial = blast.material_override   # curved_unlit.gdshader
+	material.set_shader_parameter("albedo_color", Color(BLAST_WHITE, opacity))
 
 
 ## The directions the arms point, flat on the water: 4 (north, east, south, west) or 8 (the diagonals too).
@@ -111,11 +114,10 @@ func in_blast(point: Vector3, extra := 0.0) -> bool:
 ## The arms' pictures: a flat white strip on the water per arm (made here in code, so changing `pattern` or the
 ## sizes in the Inspector is all it takes). Each strip is one metre long and starts at the bomb; set_arms stretches it.
 func make_arms() -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var material := ShaderMaterial.new()                # see-through, no light, bends with the curved world
+	material.shader = CURVED_UNLIT
 	material.render_priority = 2
-	material.albedo_color = Color(0.92, 0.9, 0.86, warning_opacity)   # the blast's paper white
+	material.set_shader_parameter("albedo_color", Color(BLAST_WHITE, warning_opacity))
 	var mesh := PlaneMesh.new()
 	mesh.size = Vector2(arm_width, 1.0)
 	mesh.center_offset = Vector3(0.0, 0.0, -0.5)      # from the bomb (z 0) out to z −1: forward, so its far end is the arm's tip
@@ -137,8 +139,8 @@ func set_arms(length: float, opacity: float) -> void:
 		arm.scale = Vector3(1.0, 1.0, maxf(0.01, length))
 		arm.visible = opacity > 0.0
 	if not arms.is_empty():
-		var material: StandardMaterial3D = arms[0].material_override
-		material.albedo_color.a = opacity
+		var material: ShaderMaterial = arms[0].material_override
+		material.set_shader_parameter("albedo_color", Color(BLAST_WHITE, opacity))
 
 
 ## While the fuse burns it swells and shrinks: one full cycle every pulse_time seconds. sin() goes smoothly from

@@ -11,6 +11,12 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, cull_disabled;
 // Write the value 1 into the stencil buffer wherever this is drawn.
 stencil_mode write, compare_always, 1;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	ALBEDO = vec3(0.0);

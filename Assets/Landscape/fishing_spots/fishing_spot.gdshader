@@ -9,6 +9,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;   // no light; both faces
 // As the sea: never drawn where the boat's mask is (her inside, below the water line), so a spot under her
 // doesn't darken the floor of the boat (see Assets/Boat/boat_mask.gdshader).
 stencil_mode read, compare_not_equal, 1;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 uniform sampler2D spot_tex : source_color, filter_linear, repeat_disable;   // the flipbook picture
 uniform int frames_x = 4;       // frames across the picture…
@@ -16,6 +17,11 @@ uniform int frames_y = 4;       // …and down
 uniform float fps = 16.0;       // frames a second
 uniform float phase = 0.0;      // where in the flipbook this spot starts (set by fishing_spot.gd, a frame number)
 uniform float fade = 1.0;       // 1 = as drawn, 0 = gone (set by fishing_spot.gd once it's fished out)
+
+void vertex() {
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
+}
 
 void fragment() {
 	// Which frame now, and where it sits in the picture (its column and row).

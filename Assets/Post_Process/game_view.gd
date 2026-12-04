@@ -52,7 +52,7 @@ const DESIGN_WIDTH := 360.0   # the game's width in the project settings: the co
 ## CURVED WORLD (Enrico, Dec 2026): the "rolling log" look of Animal Crossing: the far ground (the top of the
 ## screen) squeezed and dropping away, the sky behind it at the very top. A screen effect on the world only: the
 ## controls stay straight (Assets/Post_Process/curved_world/).
-@export var curve_on := true:
+@export var curve_on := false:
 	set(value):
 		curve_on = value
 		_update_curve()

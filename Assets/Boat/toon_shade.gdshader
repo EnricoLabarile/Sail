@@ -2,6 +2,7 @@
 // Unshaded: it doesn't need any light in the scene (there is none).
 shader_type spatial;
 render_mode unshaded;
+#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world (Enrico, Dec 2026)
 
 #include "res://Assets/Boat/fake_light.gdshaderinc"
 
@@ -15,6 +16,8 @@ varying float world_height;   // how high this point is in the world (worked out
 
 void vertex() {
 	world_height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	// The curved world: the far ground drops away (curved_world.gdshaderinc).
+	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

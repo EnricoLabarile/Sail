@@ -29,6 +29,7 @@ extends Node3D
 @export var shadow_updates_per_second := 10.0           # how often the cloud map is drawn again (not every frame: the
 														# clouds move 0.2 m in a tenth of a second, less than a map pixel)
 
+const CURVED_UNLIT := preload("res://Assets/Post_Process/curved_world/curved_unlit.gdshader")   # see-through, bends with the curved world
 const CLOUD_LAYER := 2   # the clouds are on render layer 2 (value 2): the cloud-map camera sees only that layer
 
 
@@ -46,7 +47,7 @@ func _ready() -> void:
 	if cloud_textures.is_empty():
 		return                       # no pictures given: no clouds
 	# One material per picture (clouds with the same picture share it).
-	var materials: Array[StandardMaterial3D] = []
+	var materials: Array[ShaderMaterial] = []
 	for texture in cloud_textures:
 		materials.append(make_material(texture))
 	# The clouds, using the pictures in turn, all inside one node (drift) that carries them downwind together.
@@ -64,13 +65,11 @@ func _ready() -> void:
 	clear_start_area.call_deferred()
 
 ## A material that shows the picture as it is: no light on it (unshaded), see-through where the PNG is
-## (alpha), both faces drawn.
-func make_material(texture: Texture2D) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_texture = texture
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+## (alpha), both faces drawn, smoothed; it bends with the curved world (curved_unlit.gdshader).
+func make_material(texture: Texture2D) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = CURVED_UNLIT
+	material.set_shader_parameter("albedo_texture_smooth", texture)
 	material.render_priority = 4     # see-through things: last, after the sea (0), the shadows (1) and the fog (3): over it
 	return material
 
@@ -138,7 +137,7 @@ func follow_boat() -> void:
 
 
 ## One cloud: a flat square lying level (a PlaneMesh faces up), at a random place, size and turn.
-func make_cloud(material: StandardMaterial3D) -> MeshInstance3D:
+func make_cloud(material: ShaderMaterial) -> MeshInstance3D:
 	var side := randf_range(size_min, size_max)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(side, side)

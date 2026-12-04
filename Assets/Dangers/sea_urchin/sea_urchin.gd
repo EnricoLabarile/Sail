@@ -57,7 +57,7 @@ var shots_fired := 0                  # rounds shot in this attack so far
 var target := Vector3.ZERO            # where it's walking to, in the area (this node's space)
 var hearts := 3.0                     # its health now (max_hearts at start)
 var hurt_left := 0.0                  # seconds of blinking left (0 = not blinking)
-var picture_material: StandardMaterial3D   # its own copy of the picture's material (to blink only this one)
+var picture_material: ShaderMaterial      # its own copy of the picture's material (to blink only this one)
 
 @onready var urchin: Node3D = $Urchin
 var _editor_disc: MeshInstance3D = null
@@ -73,7 +73,7 @@ func _ready() -> void:
 	add_to_group("enemies")               # so a sea mine knows where it is (sea_mine.gd: touch_place)
 	# Its own copy of the picture's material, so blinking one urchin doesn't blink the others.
 	var picture := $Urchin/Picture as MeshInstance3D
-	picture_material = (picture.mesh.surface_get_material(0) as StandardMaterial3D).duplicate()
+	picture_material = (picture.mesh.surface_get_material(0) as ShaderMaterial).duplicate()
 	picture.material_override = picture_material
 
 
@@ -206,7 +206,7 @@ func update_blink(dt: float) -> void:
 		return
 	hurt_left = maxf(0.0, hurt_left - dt)
 	var black := int(hurt_left * hurt_blinks_per_second) % 2 == 0 and hurt_left > 0.0
-	picture_material.albedo_color = Color.BLACK if black else Color.WHITE
+	picture_material.set_shader_parameter("albedo_color", Color.BLACK if black else Color.WHITE)
 
 
 # ---- the editor disc (the area) ----
