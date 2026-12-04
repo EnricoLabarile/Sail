@@ -49,6 +49,29 @@ const DESIGN_WIDTH := 360.0   # the game's width in the project settings: the co
 		tilt_blur = value
 		_update_tilt_shift()
 
+## CURVED WORLD (Enrico, Dec 2026): the "rolling log" look of Animal Crossing: the far ground (the top of the
+## screen) squeezed and dropping away, the sky behind it at the very top. A screen effect on the world only: the
+## controls stay straight (Assets/Post_Process/curved_world/).
+@export var curve_on := true:
+	set(value):
+		curve_on = value
+		_update_curve()
+@export_range(0.0, 2.0) var curve_strength := 0.4:   # how much it curves (0 = flat; more = more sky at the top)
+	set(value):
+		curve_strength = value
+		_update_curve()
+@export_range(0.0, 1.0) var curve_from := 0.5:       # where it starts, share of the screen's height from the top
+	set(value):
+		curve_from = value
+		_update_curve()
+@export var sky_color := Color(0.92, 0.9, 0.86):      # what shows where the world has fallen away
+	set(value):
+		sky_color = value
+		_update_curve()
+
+const CURVE_SHADER := preload("res://Assets/Post_Process/curved_world/curved_world.gdshader")
+const CURVE_LAYER := 91        # after the world and the tilt-shift (90), under the controls (95) and the dither (100)
+
 const TILT_SHIFT_SHADER := preload("res://Assets/Post_Process/tilt_shift/tilt_shift.gdshader")
 const TILT_SHIFT_LAYER := 90   # over the world, under the controls (95) and the dither (100)
 
@@ -58,6 +81,7 @@ var view: SubViewport         # where the dithered part of the game is drawn
 var screen: TextureRect       # the view's picture, stretched over the screen
 var dot_scale := 1            # real pixels per game pixel (3 on a phone about 1080 wide, 1 on a 360 x 800 window)
 var tilt_shift: ColorRect     # the tilt-shift's full-screen rectangle inside the view (null until the game starts)
+var curve: ColorRect          # the curved world's full-screen rectangle inside the view (null until the game starts)
 
 
 func _ready() -> void:
@@ -94,6 +118,20 @@ func _build() -> void:
 	tilt_shift.material = material
 	tilt_layer.add_child(tilt_shift)
 	_update_tilt_shift()
+
+	# 2c. The curved world: the same kind of rectangle, on its own CanvasLayer (91), just after the tilt-shift.
+	#     Its shader reads the world as drawn so far and bends it (see curved_world.gdshader).
+	var curve_layer := CanvasLayer.new()
+	curve_layer.layer = CURVE_LAYER
+	view.add_child(curve_layer)
+	curve = ColorRect.new()
+	curve.set_anchors_preset(Control.PRESET_FULL_RECT)
+	curve.mouse_filter = Control.MOUSE_FILTER_IGNORE   # never takes a touch
+	var curve_material := ShaderMaterial.new()
+	curve_material.shader = CURVE_SHADER
+	curve.material = curve_material
+	curve_layer.add_child(curve)
+	_update_curve()
 
 	# 3. The picture of it, over the whole screen, under the crisp layers (vane 110, book 120, start screen 130).
 	var layer := CanvasLayer.new()
@@ -157,6 +195,17 @@ func _update_tilt_shift() -> void:
 	material.set_shader_parameter("top_band", tilt_top)
 	material.set_shader_parameter("bottom_band", tilt_bottom)
 	material.set_shader_parameter("blur_pixels", tilt_blur)
+
+
+## Sends the curved world's numbers to its shader (also when they're changed in the Inspector while the game runs).
+func _update_curve() -> void:
+	if curve == null:
+		return
+	curve.visible = curve_on
+	var material := curve.material as ShaderMaterial
+	material.set_shader_parameter("strength", curve_strength)
+	material.set_shader_parameter("curve_from", curve_from)
+	material.set_shader_parameter("sky_color", sky_color)
 
 
 ## A tap or a drag on the picture: passed on to the SubViewport, its position turned into the units the controls

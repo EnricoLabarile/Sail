@@ -595,6 +595,15 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   3D world (the controls at 95 stay sharp) and the dither (100) turns the blur into dots. Knobs on `GameView`:
   `tilt_shift_on` (**off**, Enrico, Nov 2026: it cost ~a quarter of the frame and barely shows), `tilt_top` 0.35, `tilt_bottom` 0.4 (share of the screen's height), `tilt_blur` 6 (game-view pixels
   at the edge). After the dither it reads only faintly (sharp lines like the shore foam soften; smooth greys don't change).
+- **Curved world** (Enrico, Dec 2026: Animal Crossing's "rolling log" look; a screen effect he chose over bending
+  every material's vertices): `Assets/Post_Process/curved_world/curved_world.gdshader`, a canvas shader reading
+  `hint_screen_texture` on a full-screen ColorRect that `game_view.gd` makes at start on CanvasLayer `CURVE_LAYER` 91
+  inside the view (after the world and the tilt-shift 90, under the controls 95, which stay straight, and the dither
+  100). Above `curve_from` (share of the screen's height from the top, 0.5: the boat's row is untouched) each row
+  shows the flat picture from further up, `up + strength × up²`, so the far ground is squeezed and drops; past the
+  picture's top, `sky_color` (paper-ish). Knobs on `GameView`: `curve_on` (on), `curve_strength` 0.4 (0–2), `curve_from`,
+  `sky_color`, live (setters → `_update_curve`). Things pinned over the world by `unproject_position` (item show, talk
+  bubbles, price tags) aren't bent, so near the top they sit a little off.
 - **Smooth movement: physics interpolation** (Enrico: choppy on the phone; Project Settings > Physics > Common >
   Physics Interpolation, on): she moves in `_physics_process` (60 Hz) but the phone draws at its own uneven pace, so
   her drawn position jumped 0 or 2 ticks a frame (measured with real frame times: 2.5–4.5 m/s on screen for a steady
