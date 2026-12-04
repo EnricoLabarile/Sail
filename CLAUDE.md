@@ -509,7 +509,7 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   points) in 8 directions; boat pixels below `water_level` (0) don't count (their height is worked out from the depth
   with `INV_PROJECTION_MATRIX` / `INV_VIEW_MATRIX`), so the line follows the water line, not the hidden hull. Made in code so it doesn't cover the editor's view. Any future solid 3D object gets it too.
 - **The camera** (`Boat/Camera3D` with its own script, **`Assets/Boat/boat_camera.gd`**: everything about the camera
-  lives there, not in boat.gd; **perspective** (Enrico: not orthographic), `fov` 20, keep width, `far` 200): `top_level`,
+  lives there, not in boat.gd; **perspective** (Enrico: not orthographic), `fov` 20, keep width, `far` 500: 200 cut the curved world's far ground off at the top of the screen): `top_level`,
   placed every frame from the south, tilted `tilt_deg` 20, `distance` m back along the way it looks; **the distance
   eases** (Enrico; `update_zoom`, lerp at `zoom_speed` 1.5) to `distance_sailing` 130 under way / `distance_anchored` 90
   at anchor or tied up (`boat.anchored`), so the view is further out while sailing. It looks at `focus`, which trails after her

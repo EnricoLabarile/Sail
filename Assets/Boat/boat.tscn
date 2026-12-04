@@ -85,7 +85,7 @@ keep_aspect = 0
 current = true
 fov = 20.0
 size = 40.0
-far = 200.0
+far = 500.0
 script = ExtResource("9_camera")
 
 [node name="Wake" type="CPUParticles3D" parent="." unique_id=1734210981]
