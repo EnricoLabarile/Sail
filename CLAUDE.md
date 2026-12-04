@@ -55,6 +55,10 @@
   `editor_settings-4.7.tres`; the APK goes onto the pre-release **`android-latest`**
   (https://github.com/EnricoLabarile/Sail/releases/tag/android-latest, `gh release upload --clobber`). Android needs
   ETC2/ASTC textures: `rendering/textures/vram_compression/import_etc2_astc=true` in project.godot.
+- **Phone notifications (ntfy)** (Enrico, Dec 2026): both workflows end with a `notify` job (`if: always() && !cancelled()`)
+  that posts to `https://ntfy.sh/$NTFY_TOPIC` (repository secret `NTFY_TOPIC`; none = nothing sent): "Web build n online"
+  (tap opens the game) / "Android APK n ready" (tap downloads it), or "… FAILED" at high priority (tap opens the run);
+  the body is the commit's first line. The topic name is the only key: keep it out of the repo (it's public).
 - Phone layout: viewport 360×800, stretch `canvas_items` / `expand`, portrait, Nearest texture filter, touch
   emulated from the mouse. Leave a gap at the bottom of the screen for the navigation bar.
 - Check a change without the editor: `godot --headless --path . --import` then `--quit-after 30` for script errors.

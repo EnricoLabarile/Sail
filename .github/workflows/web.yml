@@ -57,3 +57,27 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+  notify:
+    # A push notification on Enrico's phone (ntfy app) when the build is online or has failed.
+    # The ntfy topic is the repository secret NTFY_TOPIC (Settings -> Secrets and variables -> Actions);
+    # without it nothing is sent. Cancelled runs (a newer push took over) send nothing.
+    needs: [build, deploy]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the notification
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RESULT: ${{ needs.deploy.result }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          [ -n "$TOPIC" ] || { echo "No NTFY_TOPIC secret: nothing sent"; exit 0; }
+          if [ "$RESULT" = success ]; then
+            TITLE="Web build ${{ github.run_number }} online"; TAGS="globe_with_meridians"
+            CLICK="https://enricolabarile.github.io/Sail/"
+          else
+            TITLE="Web build ${{ github.run_number }} FAILED"; TAGS="x"; PRIO=high
+            CLICK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+          curl -sS -H "Title: $TITLE" -H "Tags: $TAGS" -H "Click: $CLICK" -H "Priority: ${PRIO:-default}" \
+            --data-binary "$(printf '%s' "$MESSAGE" | head -n 1)" "https://ntfy.sh/$TOPIC"

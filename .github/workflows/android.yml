@@ -85,3 +85,27 @@ jobs:
               --notes "The newest Android build of the game. Tap vento_e_vele.apk on the phone to install it."
           gh release upload android-latest build/android/vento_e_vele.apk --clobber
           gh release edit android-latest --notes "The newest Android build of the game (build ${{ github.run_number }}). Tap vento_e_vele.apk on the phone to install it."
+  notify:
+    # A push notification on Enrico's phone (ntfy app) when the APK is ready or has failed.
+    # The ntfy topic is the repository secret NTFY_TOPIC (Settings -> Secrets and variables -> Actions);
+    # without it nothing is sent. Cancelled runs (a newer push took over) send nothing.
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the notification
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RESULT: ${{ needs.build.result }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          [ -n "$TOPIC" ] || { echo "No NTFY_TOPIC secret: nothing sent"; exit 0; }
+          if [ "$RESULT" = success ]; then
+            TITLE="Android APK ${{ github.run_number }} ready"; TAGS="iphone"
+            CLICK="https://github.com/EnricoLabarile/Sail/releases/download/android-latest/vento_e_vele.apk"
+          else
+            TITLE="Android build ${{ github.run_number }} FAILED"; TAGS="x"; PRIO=high
+            CLICK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+          curl -sS -H "Title: $TITLE" -H "Tags: $TAGS" -H "Click: $CLICK" -H "Priority: ${PRIO:-default}" \
+            --data-binary "$(printf '%s' "$MESSAGE" | head -n 1)" "https://ntfy.sh/$TOPIC"
