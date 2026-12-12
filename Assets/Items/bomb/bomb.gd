@@ -26,6 +26,14 @@ enum Pattern { CROSS, DOUBLE_CROSS }   # 4 arms, or 8 (the diagonals too)
 @export var pulse_time := 1.0        # seconds for one pulse: it shrinks and swells back once (Enrico: one a second)
 @export var pulse_amount := 0.15     # how much it grows and shrinks: 0.15 = from 15% smaller to 15% bigger
 @export var current_amount := 3    # how much the current carries it: 0 = not at all, 1 = like the boat
+@export_group("Explosion (Project Ship's)")
+## Project Ship's explosion (Enrico, Dec 2026, Gameplay/Bomb/t_Bomb_Explosion.png): a flipbook lying flat on the
+## water where the bomb went off, played once at explosion_fps (Ship: 10 frames a second), explosion_size metres
+## across. No sheet = no explosion picture (only the white circle and arms).
+@export var explosion_sheet: Texture2D = preload("res://Assets/Items/bomb/t_Bomb_Explosion.png")
+@export var explosion_frames := Vector2i(3, 3)   # columns × rows of the sheet
+@export var explosion_fps := 10.0
+@export var explosion_size := 20.0
 
 
 @onready var picture: MeshInstance3D = $Picture   # the bomb, facing the camera (a 2-frame sheet: dark, fuse lit)
@@ -37,6 +45,7 @@ const BLAST_WHITE := Color(0.92, 0.9, 0.86)   # the blast's paper white (circle 
 
 var time := 0.0          # seconds since it was dropped
 var exploded := false
+var explosion: MeshInstance3D       # Ship's explosion flipbook on the water (made in make_explosion, hidden till the blast)
 var picture_scale := Vector3.ONE   # the Picture's own scale, as set in bomb.tscn (the pulse goes round it)
 var arms: Array[MeshInstance3D] = []   # the white strips on the water, one per arm (made in make_arms)
 
@@ -47,6 +56,7 @@ func _ready() -> void:
 	show_circle(1.0, warning_opacity)   # the circle shows faintly while the fuse burns, like the arms
 	picture_scale = picture.scale    # whatever size it was given in the scene is its middle size
 	make_arms()
+	make_explosion()
 
 
 func _process(dt: float) -> void:
@@ -55,7 +65,9 @@ func _process(dt: float) -> void:
 		# The fuse: the spark blinks, a little quicker as the blast nears.
 		var blinks_per_second := lerpf(2.0, 8.0, time / fuse_time)
 		var lit := int(time * blinks_per_second) % 2
-		picture.material_override.set_shader_parameter("frame", lit)
+		# Only a sheet with two frames (dark, lit) blinks; Ship's t_Bomb.png is one picture (frames_x 1).
+		if int(picture.material_override.get_shader_parameter("frames_x")) > 1:
+			picture.material_override.set_shader_parameter("frame", lit)
 		pulse()
 		Wind.drift(self, dt, current_amount)   # while the fuse burns it floats with the current (wind.gd)
 		if time >= fuse_time:
@@ -67,7 +79,8 @@ func _process(dt: float) -> void:
 	var reach := arm_length * minf(1.0, share * 3.0)
 	set_arms(reach, 1.0 - share)
 	show_circle(0.6 + 0.4 * share, 1.0 - share)
-	if share >= 1.0:
+	var explosion_done := show_explosion_frame(time - fuse_time)
+	if share >= 1.0 and explosion_done:
 		queue_free()
 
 
@@ -141,6 +154,42 @@ func set_arms(length: float, opacity: float) -> void:
 	if not arms.is_empty():
 		var material: ShaderMaterial = arms[0].material_override
 		material.set_shader_parameter("albedo_color", Color(BLAST_WHITE, opacity))
+
+
+## Ship's explosion: a flat square on the water showing one frame of the sheet at a time (curved_unlit's uv_scale
+## and uv_offset pick the frame), hidden until the blast.
+func make_explosion() -> void:
+	if explosion_sheet == null:
+		return
+	var material := ShaderMaterial.new()
+	material.shader = CURVED_UNLIT
+	material.render_priority = 3                       # over the white circle and arms
+	material.set_shader_parameter("albedo_texture", explosion_sheet)
+	material.set_shader_parameter("uv_scale", Vector2(1.0 / explosion_frames.x, 1.0 / explosion_frames.y))
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(explosion_size, explosion_size)
+	explosion = MeshInstance3D.new()
+	explosion.mesh = mesh
+	explosion.material_override = material
+	explosion.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	explosion.position.y = 0.12                        # just above the arms
+	explosion.visible = false
+	add_child(explosion)
+
+
+## Shows the frame for `seconds` after the blast; true once the last frame has been shown (or there's no explosion).
+func show_explosion_frame(seconds: float) -> bool:
+	if explosion == null:
+		return true
+	var count := explosion_frames.x * explosion_frames.y
+	var frame := int(seconds * explosion_fps)
+	if frame >= count:
+		explosion.visible = false
+		return true
+	explosion.visible = true
+	var cell := Vector2(frame % explosion_frames.x, frame / explosion_frames.x)
+	explosion.material_override.set_shader_parameter("uv_offset", cell / Vector2(explosion_frames))
+	return false
 
 
 ## While the fuse burns it swells and shrinks: one full cycle every pulse_time seconds. sin() goes smoothly from

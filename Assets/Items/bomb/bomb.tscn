@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dgd6q33l7nrmj" path="res://Assets/Items/bomb/bomb.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://dwxakh3cdbnlq" path="res://Assets/Boat/projectile/stone.gdshader" id="2_shader"]
-[ext_resource type="Texture2D" uid="uid://dnjbqvgn0t2wg" path="res://Assets/Items/bomb/bomb.png" id="3_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Items/bomb/t_Bomb.png" id="3_sheet"]
 [ext_resource type="Shader" uid="uid://bvu17dgy2dhn8" path="res://Assets/Post_Process/curved_world/curved_unlit.gdshader" id="curved_unlit_shader"]
 
 [sub_resource type="ShaderMaterial" id="Mat_bomb"]
 render_priority = 2
 shader = ExtResource("2_shader")
 shader_parameter/sheet = ExtResource("3_sheet")
-shader_parameter/frames_x = 2
+shader_parameter/frames_x = 1
 shader_parameter/frames_y = 1
 shader_parameter/frame = 0
 

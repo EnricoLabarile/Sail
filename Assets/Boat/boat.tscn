@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" uid="uid://d0jjf05v4qmj0" path="res://Assets/Boat/sm_boat_rudder_01_a.fbx" id="18_rudder"]
 [ext_resource type="Shader" uid="uid://bvu17dgy2dhn8" path="res://Assets/Post_Process/curved_world/curved_unlit.gdshader" id="curved_unlit_shader"]
 
+[ext_resource type="Texture2D" path="res://Assets/Boat/Boat_Wake_01_A.png" id="wake_tex"]
+
 [sub_resource type="CapsuleShape3D" id="Shape_hull"]
 radius = 1.0
 height = 5.6
@@ -21,21 +23,21 @@ height = 5.6
 [sub_resource type="ShaderMaterial" id="Mat_wake"]
 render_priority = 1
 shader = ExtResource("curved_unlit_shader")
+shader_parameter/albedo_texture = ExtResource("wake_tex")
 shader_parameter/use_vertex_color = true
 
-[sub_resource type="CylinderMesh" id="Mesh_wake"]
+[sub_resource type="QuadMesh" id="Mesh_wake"]
 material = SubResource("Mat_wake")
-height = 0.001
-radial_segments = 8
-rings = 0
-cap_bottom = false
+size = Vector2(15, 15)
+orientation = 1
 
 [sub_resource type="Curve" id="Curve_wake_size"]
-_data = [Vector2(0, 0.31), 0.0, 0.69, 0, 1, Vector2(1, 1), 0.69, 0.0, 1, 0]
+_data = [Vector2(0, 0.12), 0.0, 0.0, 0, 0, Vector2(1, 0.56), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Gradient" id="Grad_wake"]
-colors = PackedColorArray(1, 1, 1, 0.8, 0, 0, 0, 0)
+offsets = PackedFloat32Array(0, 0.2369403, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0.57430285, 0.57430285, 0.57430285, 1, 0, 0, 0, 0)
 
 [sub_resource type="QuadMesh" id="Mesh_bow_wave"]
 material = ExtResource("5_bow_wave")
@@ -89,22 +91,12 @@ far = 500.0
 script = ExtResource("9_camera")
 
 [node name="Wake" type="CPUParticles3D" parent="." unique_id=1734210981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 1.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.78)
 emitting = false
-amount = 28
-lifetime = 1.2
+amount = 15
+lifetime = 3.0
 mesh = SubResource("Mesh_wake")
-emission_shape = 4
-emission_points = PackedVector3Array(-0.55, 0, 0, 0.55, 0, 0)
-direction = Vector3(0, 0, 1)
-spread = 0.0
 gravity = Vector3(0, 0, 0)
-initial_velocity_min = 1.2
-initial_velocity_max = 1.2
-damping_min = 0.8
-damping_max = 0.8
-scale_amount_min = 0.9
-scale_amount_max = 0.9
 scale_amount_curve = SubResource("Curve_wake_size")
 color_ramp = SubResource("Grad_wake")
 

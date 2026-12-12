@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Assets/UI/logbook/logbook.gd" id="1_logbook"]
 [ext_resource type="Script" path="res://Assets/UI/logbook/book_icon.gd" id="2_icon"]
+[ext_resource type="Texture2D" path="res://Assets/UI/ship_art/LogBook.png" id="9_ship_book"]
 [ext_resource type="Script" path="res://Assets/UI/logbook/book.gd" id="3_book"]
 
 [node name="Logbook" type="Node"]
@@ -20,6 +21,7 @@ offset_right = 85.0
 offset_bottom = -44.0
 grow_vertical = 0
 script = ExtResource("2_icon")
+cover_texture = ExtResource("9_ship_book")
 
 [node name="BookLayer" type="CanvasLayer" parent="."]
 layer = 120

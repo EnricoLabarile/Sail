@@ -34,6 +34,13 @@ const PAPER := Color("ebe7dc")
 
 @export var flip_time := 0.3         # seconds the button takes to flip like a coin when the thing in hand changes
 @export var hold_time := 0.5         # seconds the finger must stay on it for a long press (the next thing in hand)
+## THE PRESS SQUASH (Enrico, Dec 2026, from Project Ship's ActionButton): when a tap really does something (not on
+## an empty face, not while the thing in hand is resting) the button squashes down and springs back: in
+## squash_time / 3 it's squeezed to (1 - squash_amount) of its height and pushed down squash_drop of its size,
+## then it comes back over the rest of squash_time.
+@export var squash_time := 0.15
+@export var squash_amount := 0.2
+@export var squash_drop := 0.086      # a share of the button's size (Ship: 7 px on its 81 px button)
 
 var finger := -1                     # the finger on it (-1 = none): black while it's down
 var held_for := 0.0                  # seconds the finger has been on it
@@ -45,6 +52,7 @@ var flip_from := ""                  # what was in hand before the flip: shown o
 var shown_item := ""                 # what's in hand as far as the button knows (to know what it flips from)
 var paper_icons := {}                # icon -> the same icon in paper (for the inked face while the hook holds)
 var last_look := []                  # what the drawing showed last time (redrawn only when this changes)
+var squash_left := 0.0               # seconds left of the press squash (0 = not squashing)
 
 
 func _ready() -> void:
@@ -110,6 +118,7 @@ func _process(dt: float) -> void:
 	if not Engine.is_editor_hint():
 		equip_anim_left = maxf(0.0, equip_anim_left - dt)
 		flip_left = maxf(0.0, flip_left - dt)
+		squash_left = maxf(0.0, squash_left - dt)
 		shimmer_t += dt
 		check_long_press(dt)
 		redraw_if_changed()
@@ -123,7 +132,7 @@ func _process(dt: float) -> void:
 func redraw_if_changed() -> void:
 	var now := mode()
 	var action := current_action() if now == "item" else null
-	var moving := flip_left > 0.0 or equip_anim_left > 0.0 or now == "talk_start"
+	var moving := flip_left > 0.0 or equip_anim_left > 0.0 or squash_left > 0.0 or now == "talk_start"
 	var look := [now, size, finger != -1 and not long_press_done, Inventory.equipped]
 	if action != null:
 		look.append_array([action.is_active(), action.cooldown_share()])
@@ -187,7 +196,13 @@ func press(click := true) -> void:
 	if click:
 		Sfx.button_press()
 	var boat := Boat.current
-	match mode():
+	var now := mode()
+	var action := current_action() if now == "item" else null
+	# It does something (anything but an empty face or a resting tool): the squash and a snap of vibration (Ship).
+	if now != "empty" and (now != "item" or (action != null and action.can_use())):
+		squash_left = squash_time
+		Haptics.snap()
+	match now:
 		"talk_next":
 			var box := get_tree().get_first_node_in_group("talk_box")
 			if box:
@@ -206,7 +221,6 @@ func press(click := true) -> void:
 				boat.toggle_anchor()
 			npc.start_talk()
 		"item":
-			var action := current_action()
 			if action != null and action.can_use():
 				action.use()
 		"fishing":
@@ -249,7 +263,13 @@ func _draw() -> void:
 		var share := 1.0 - flip_left / flip_time        # 0 → 1 over the flip
 		squeeze = maxf(absf(cos(share * PI)), 0.05)     # 1 → 0 (edge-on, halfway) → 1
 		first_half = share < 0.5
-	draw_set_transform(middle, 0.0, Vector2(s * squeeze, s))
+	# The press squash (Ship's ActionButton): down and flatter for the first third, then back.
+	var squash := 0.0                                   # 0 = as usual, 1 = fully squashed
+	if squash_left > 0.0:
+		var t := 1.0 - squash_left / squash_time        # 0 → 1 over the squash
+		squash = t * 3.0 if t < 1.0 / 3.0 else 1.0 - (t - 1.0 / 3.0) * 1.5
+	var drop := Vector2(0.0, squash * squash_drop * size.y)
+	draw_set_transform(middle + drop, 0.0, Vector2(s * squeeze, s * (1.0 - squash_amount * squash)))
 	_draw_face(inked, now == "empty")
 
 	# The glyph: ink on the light face, paper on the inked one.

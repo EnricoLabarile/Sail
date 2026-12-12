@@ -22,6 +22,14 @@ var open_amount := 0.0:
 
 
 ## A tap on the icon: tell logbook.gd.
+## Project Ship's logbook picture (Enrico, Dec 2026: UI/LogBook/LogBook.png). Set: the shut book is this picture
+## (it still swings open like a door on its spine); empty: the book drawn in code, as before.
+@export var cover_texture: Texture2D:
+	set(value):
+		cover_texture = value
+		queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return                       # in the editor: only the drawing
@@ -40,7 +48,10 @@ func _draw() -> void:
 	var cover_alpha := clampf(1.0 - (open_amount - 0.4) * 2.5, 0.0, 1.0)
 	if cover_alpha > 0.0:
 		draw_set_transform(Vector2(12.0 * k, 0.0), 0.0, Vector2(k * cos(angle), k))
-		_draw_cover(cover_alpha, -12.0)
+		if cover_texture != null:
+			draw_texture_rect(cover_texture, Rect2(-12.0, 0.0, 56.0, 56.0), false, Color(1, 1, 1, cover_alpha))
+		else:
+			_draw_cover(cover_alpha, -12.0)
 	# 2. The open book: fades in and grows from 85% to full size, round its middle (28, 28).
 	var pages_alpha := clampf((open_amount - 0.3) * 1.6, 0.0, 1.0)
 	if pages_alpha > 0.0:

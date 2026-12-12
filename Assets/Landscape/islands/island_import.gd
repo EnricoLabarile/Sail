@@ -16,25 +16,33 @@ extends EditorScenePostImport
 
 const FOLDER := "res://Assets/Landscape/islands/"
 const MATERIAL := preload("res://Assets/Landscape/islands/island.tres")
+## The beach pieces (Enrico, Dec 2026, copied from Project Ship's Environment/Beach): their own grey material, as
+## Ship's Beach.tres, and NO collision (in Ship the beach has none either: it's sand at the water's edge).
+const BEACH_FOLDER := "res://Assets/Landscape/beach/"
+const BEACH_MATERIAL := preload("res://Assets/Landscape/beach/beach.tres")
 
 
 ## Godot calls this after building the imported scene, before saving it. What it gives back is what's saved.
 func _post_import(scene: Node) -> Object:
+	if get_source_file().begins_with(BEACH_FOLDER):
+		for node in scene.find_children("*", "MeshInstance3D", true, false):
+			set_material(node, BEACH_MATERIAL)
+		return scene
 	if not get_source_file().begins_with(FOLDER):
 		return scene                      # not an island piece: as it came
 	for node in scene.find_children("*", "MeshInstance3D", true, false):
-		set_material(node)
+		set_material(node, MATERIAL)
 		add_collision(node, scene)
 	return scene
 
 
-## The island material on every surface of the mesh.
-func set_material(mesh_node: MeshInstance3D) -> void:
+## The given material (the island's or the beach's) on every surface of the mesh.
+func set_material(mesh_node: MeshInstance3D, material: Material) -> void:
 	var mesh := mesh_node.mesh
 	if mesh == null:
 		return
 	for surface in mesh.get_surface_count():
-		mesh.surface_set_material(surface, MATERIAL)
+		mesh.surface_set_material(surface, material)
 
 
 ## A StaticBody3D with a trimesh CollisionShape3D under the mesh, unless it already has a body.

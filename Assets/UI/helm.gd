@@ -22,6 +22,15 @@ extends Control
 @export var return_rate := 3.5   # let go, the wheel spins back to the middle: this share of its angle a second…
 @export var return_min := 0.8    # …but at least this many rad/s, so it gets all the way back (as in the prototype)
 @export var key_rate := PI * 1.1 # rad/s the arrow keys turn it
+@export var tick_degrees := 15.0     # every this many degrees turned by the finger the phone ticks (Haptics, as in Ship)
+## Project Ship's wheel picture (Enrico, Dec 2026: T_UI_SteeringWheel.png, so the two projects look alike). Set: it's
+## drawn instead of the wheel drawn in code (turned the same way, `wheel_texture_size` pixels across at the helm's
+## usual size). Empty: the drawn wheel, as before.
+@export var wheel_texture: Texture2D:
+	set(value):
+		wheel_texture = value
+		queue_redraw()
+@export var wheel_texture_size := 213.0
 @export var talk_wheel_shade := 0.6  # while the interaction button shows the speech bubble the wheel is drawn darker (1 = as usual)
 
 # The prototype's measures (in its pixels): the drawing's size, its middle, how much the wheel is scaled up.
@@ -48,6 +57,7 @@ var last_a := 0.0                # the finger's angle round the middle, a moment
 var talk_hint := false           # in an NPC's radius, or talking? (then the wheel is drawn darker)
 var last_angle := 0.0            # the wheel's angle a frame ago (for its speed, for the sounds)
 var at_lock := false             # true while the wheel is hard over, at full lock
+var last_tick := 0               # which tick_degrees step the wheel was on (Haptics)
 
 
 func _boat() -> Node:
@@ -100,6 +110,8 @@ func _gui_input(e: InputEvent) -> void:
 				return                                    # outside the handles, or a finger is already on it
 			drag_index = e.index
 			last_a = p.angle()
+			Haptics.tap()                                 # a little buzz as the finger takes it (as in Project Ship)
+			last_tick = roundi(wheel_angle / deg_to_rad(tick_degrees))
 			accept_event()
 		elif e.index == drag_index:
 			drag_index = -1
@@ -114,6 +126,11 @@ func _gui_input(e: InputEvent) -> void:
 			return
 		wheel_angle = clampf(wheel_angle + wrapf(a - last_a, -PI, PI), -lock_turn, lock_turn)
 		last_a = a
+		# A tick of vibration every tick_degrees the finger turns it (Project Ship's SteeringWheel).
+		var tick := roundi(wheel_angle / deg_to_rad(tick_degrees))
+		if tick != last_tick:
+			Haptics.tick()
+			last_tick = tick
 		accept_event()
 		queue_redraw()
 
@@ -284,6 +301,12 @@ func _draw() -> void:
 	draw_set_transform(middle, wheel_angle, Vector2.ONE)
 	# Darker while she's by an NPC or talking (Enrico): the interaction button's speech bubble stands out.
 	var shade := talk_wheel_shade if talk_hint else 1.0
+	if wheel_texture != null:
+		# Ship's wheel picture, as big as wheel_texture_size (scaled with the helm, as the drawing is), turned.
+		var side := wheel_texture_size * k
+		draw_texture_rect(wheel_texture, Rect2(-side * 0.5, -side * 0.5, side, side), false, Color(shade, shade, shade, 1.0))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	draw_texture(wheel, -Vector2(wheel.get_size()) * 0.5, Color(shade, shade, shade, 1.0))
 	# 2. The rim is darker at the bottom right: the light comes from the top left, so this shade doesn't
 	#    turn with the wheel. Drawn here, over the turning picture.

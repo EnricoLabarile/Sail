@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1dgxpkpjo6gy"
-path="res://.godot/imported/SeaZones_Overworld.png-d762654826f738cae7e74a186ec1e43c.ctex"
+uid="uid://cenf3rhi5o7ol"
+path="res://.godot/imported/T_Cliff_01_C.png-040a29b4d6e3ddc9ffad13fa19e7b963.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Landscape/sea_zones/SeaZones_Overworld.png"
-dest_files=["res://.godot/imported/SeaZones_Overworld.png-d762654826f738cae7e74a186ec1e43c.ctex"]
+source_file="res://Assets/Landscape/islands/T_Cliff_01_C.png"
+dest_files=["res://.godot/imported/T_Cliff_01_C.png-040a29b4d6e3ddc9ffad13fa19e7b963.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

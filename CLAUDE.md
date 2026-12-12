@@ -63,6 +63,55 @@
   emulated from the mouse. Leave a gap at the bottom of the screen for the navigation bar.
 - Check a change without the editor: `godot --headless --path . --import` then `--quit-after 30` for script errors.
 
+## Matching Project Ship (Enrico, Dec 2026: Sail is the quick prototype, Ship the real project he codes himself)
+Sail should stay as close to Ship (`EnricoLabarile/ship`, **read only for me: never change it**) as possible, so a
+prototype made here carries over; Sail's own features stay (adapted, never deleted). Ship uses PascalCase files and
+folders; here Ship's assets keep their original file names (`t_SeaImp.png`, `T_Cliff_01_C.png`…) inside Sail's folders.
+What was brought over (first pass, 12 Dec 2026):
+- **The Overworld is Ship's world**: `Assets/Scenes/Overworld.tscn` (the main scene, new uid) = Sail's level skeleton
+  (Core with Boat, Sea and the bakers, Decorative, the UI) + Ship's land: `Islands` holds Ship's loose pieces (spires…)
+  and `Islands/Terrain_Grid` (island_grid.gd, grid 8, offset 0, as Ship's Terrain_Grid) with Ship's 356 terrain and
+  beach pieces, `Buildings` (Ship's CSGBox3D town blocks, toon_shade light grey, use_collision), `Bridges` (4 bridges),
+  `Dangers/SeaImp` (a Sail sea imp zone where Ship's imp is, with Ship's numbers: wake 15, emerge 0.5, spit after 0.5,
+  under after 1.5, fireball 8 m/s, hit 3 m, life 6 s, spit height 3), the boat where Ship's starts (24, 0, 76). Its own
+  `ShoreMask_Overworld.png` (baked). Ship's sea tiles and two gradient test planes were left out (Sail has its Sea).
+  Built by a script from Ship's `Scenes/Overworld.tscn`: to sync again, re-parse Ship's file and rebuild (ask me).
+- **Sail's old Overworld is kept** as `Assets/Scenes/Sail_Overworld.tscn` (every test: NPCs, raft, barrels, key and
+  bridge lock, mines, levers…), with its pictures renamed `ShoreMask_Sail_Overworld.png`,
+  `SeaZones_Sail_Overworld.png`, `prints/Sail_Overworld_MapMarker_1.png`. Most notes below that say "Overworld" about
+  test things mean this level now.
+- **Ship's models** replaced the same-named ones (newer): `Assets/Landscape/islands/sm_island_*.fbx` (+ new
+  `sm_island_spire_03_a.fbx`), `foliage/sm_tree_01_a.fbx`, `architecture/sm_bridge_01_a.fbx` (+ `sm_bridge_02_b.fbx`);
+  new **`Assets/Landscape/beach/`** (4 beach pieces, `beach.tres` grey 0.53 as Ship's Beach.tres, **no collision**, as
+  in Ship; `island_import.gd` handles that folder too). Every island piece's .import now names island_import.gd.
+- **Islands' look**: `island.tres` uses the new `terrain_shade.gdshader` (Ship's cliff texture `T_Cliff_01_C.png` ×
+  `base_color` × the fake sun; curved world), so every level's islands look like Ship's.
+- **The sea**: `sea.tscn`'s `sea_tex` is Ship's `T_Sea_Waves_01_C.png`, 1 × 1 frames, `tile_size` 32, `scroll`
+  (0.5, 0.2), `sea_color` white (Ship's Sea.tres). The old flipbook `sea_tex.png` is still in the folder.
+- **The wake**: Ship's (`Boat_Wake_01_A.png` on a 15 m QuadMesh lying flat, 15 particles, life 3 s, size 0.12 → 0.56,
+  colour clear → grey 0.57 → clear, at z 0.78), curved_unlit with the texture.
+- **Haptics** (Ship's `UI/Haptics/haptics.gd`): autoload **`Haptics`** (`Assets/UI/haptics/haptics.gd`): `tap()`,
+  `tick()`, `snap()`, `buzz()`, `shake(strength, time)` through `Input.vibrate_handheld` (Android: `permissions/vibrate`
+  in the Android preset; the browser: Android Chrome). Used: the wheel (tap when grabbed, tick every `tick_degrees`
+  15°), the lever (tick each notch, snap at an end that does something), the interaction button (snap when a tap does
+  something), the camera (`shake_hard` buzzes as long and strong as the shake).
+- **UI pictures from Ship** (`Assets/UI/ship_art/`): the wheel draws `T_UI_SteeringWheel.png` (`helm.gd`
+  `wheel_texture`, set in helm.tscn, `wheel_texture_size` 213 px; empty = the wheel drawn in code); the logbook button
+  shows `LogBook.png` as its cover (`book_icon.gd` `cover_texture`, set in logbook.tscn; it still swings open). The
+  crank's `T_UI_Crank_Arc/Lever.png` and `T_UI_ActionButton.png` are copied but not used yet (Sail's lever and button
+  draw things Ship's pictures don't have: the heat, the icons).
+- **The interaction button squashes** like Ship's ActionButton: a tap that does something → `squash_time` 0.15 s,
+  flattened by `squash_amount` 0.2 and pushed down `squash_drop` 0.086 of its size in the first third, then back.
+- **The bomb**: Ship's `t_Bomb.png` (one picture: the spark no longer blinks, it still pulses) and Ship's explosion
+  `t_Bomb_Explosion.png` (3 × 3 flipbook at `explosion_fps` 10, lying flat, `explosion_size` 20 m: Ship's is 32; group
+  "Explosion (Project Ship's)" on bomb.gd, made in code by `make_explosion`); the bomb stays until it has played.
+- **The sea imp** shows Ship's `t_SeaImp.png`; its patch and **the fishing spots** show Ship's `FishingSpot.png` (a dark
+  oval, 1 × 1 frame: the mimic looks like a fishing spot, as in Ship). sea_imp_zone.gd's timing exports are floats now.
+Not matched (Sail's own design, Enrico decides): Sail's boat model is already Ship's (same mesh), its speeds and
+lever (springing back, heat, venting) stay; Ship's lever stays where left and snaps at the ends. Ship's real
+DirectionalLight and shadows (Sail stays unshaded with the fake sun). Ship's imp swim box (Sail's swims to a spot in view).
+Ship's fog/ink (Sail has the same idea, fog off).
+
 ## Game design rules (Enrico's; keep every change in line with them)
 1. The game is about sailing a boat in a tiny world.
 2. The player talks to NPCs; they ask favours and hint at places that can benefit the player.
@@ -130,8 +179,8 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   each new file's path shown first and his ok awaited.)
 - **The layout now (Enrico chose it, Oct 2026)**: everything under `Assets/`, by part: `Assets/Boat/` (`boat/boat.tscn`,
   `boat.gd`; `boat_test.tscn`, the test scene), `Assets/Landscape/world/` (the sea), `Assets/Post_Process/dither/`,
-  `Assets/UI/` (`helm.tscn`, the wheel), `Assets/Scenes/` (`Overworld.tscn`, the main scene, which `run/main_scene`
-  points at by uid; `main.tscn`), plus `Dangers/`, `SFX/` when they get files. Follow this layout for new files; it
+  `Assets/UI/` (`helm.tscn`, the wheel), `Assets/Scenes/` (`Overworld.tscn`, the main scene (Ship's world), which `run/main_scene`
+  points at by uid; `Sail_Overworld.tscn`, Sail's old test world; the gyms), plus `Dangers/`, `SFX/` when they get files. Follow this layout for new files; it
   replaces the lower-case `boat/ world/ ui/ shared/` plan below (the other rules still hold, and since the folders now
   have capitals, spell every `res://` path exactly as on disk: the web export is case-sensitive).
 - **Autoloads** (project.godot): `PhoneFrame` (`Assets/Scenes/phone_frame.gd`, a phone-shaped frame on wide screens, **PC only**: on a phone (`is_phone()`: `mobile` / `web_android` / `web_ios` feature tags only; no longer "a touch screen", Enrico, Nov 2026: Godot reports one on many PCs, even under xvfb, so a laptop's browser got no frame and a stretched, broken view) it's always `EXPAND`, never the frame (Enrico: after turning the phone sideways and back the game stayed squeezed between black bars, the frame's `KEEP`); in the browser `listen_for_turns` adds a little JavaScript (`window.vvAskSizeAgain`, on `orientationchange`, `screen.orientation` change, trusted `resize`, `visibilitychange`, and on focus in) that re-sends `resize` 0.1, 0.5 and 1 s later (Godot polls `innerWidth/innerHeight` every frame, `library_godot_display.js` `updateSize`); `lock_upright` asks `screen.orientation.lock('portrait')`, which browsers allow only in full screen / home-screen apps, so in a normal tab the page still turns) and

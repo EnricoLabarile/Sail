@@ -1,9 +1,11 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://cfl5fdc0jlu4t"]
 
-[ext_resource type="Shader" uid="uid://cun5pmnoonaa0" path="res://Assets/Boat/toon_shade.gdshader" id="1_vyltg"]
+[ext_resource type="Shader" path="res://Assets/Landscape/islands/terrain_shade.gdshader" id="1_shade"]
+[ext_resource type="Texture2D" path="res://Assets/Landscape/islands/T_Cliff_01_C.png" id="2_cliff"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_vyltg")
-shader_parameter/ambient = 0.3600000171
-shader_parameter/base_color = Color(0.6624523, 0.66245246, 0.6624518, 1)
+shader = ExtResource("1_shade")
+shader_parameter/ambient = 0.45
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/albedo_texture = ExtResource("2_cliff")

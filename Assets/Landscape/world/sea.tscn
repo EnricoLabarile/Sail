@@ -2,7 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://y01s8ugtrxyq" path="res://Assets/Landscape/world/sea.gdshader" id="2_sea"]
 [ext_resource type="Script" uid="uid://dh43s3p0e1f2e" path="res://Assets/Landscape/world/sea.gd" id="5_script"]
-[ext_resource type="Texture2D" uid="uid://cq3g250kg05in" path="res://Assets/Landscape/world/sea_tex.png" id="6_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Landscape/world/T_Sea_Waves_01_C.png" id="6_tex"]
 [ext_resource type="Texture2D" uid="uid://ctff4qtpd7y0y" path="res://Assets/Landscape/shore/shore_distance.png" id="7_shore"]
 [ext_resource type="Texture2D" uid="uid://jwi6pwxs6xbw" path="res://Assets/Landscape/sea_zones/boiling.png" id="8_boil"]
 [ext_resource type="Texture2D" uid="uid://ds4k1bhp4hfxf" path="res://Assets/Landscape/sea_zones/strong_current.png" id="9_current"]
@@ -10,13 +10,13 @@
 [sub_resource type="ShaderMaterial" id="Mat_sea"]
 render_priority = 0
 shader = ExtResource("2_sea")
-shader_parameter/sea_color = Color(0.91, 0.91, 0.91, 1)
+shader_parameter/sea_color = Color(1, 1, 1, 1)
 shader_parameter/sea_tex = ExtResource("6_tex")
 shader_parameter/tile_size = 32.0
-shader_parameter/frames_x = 4
-shader_parameter/frames_y = 4
+shader_parameter/frames_x = 1
+shader_parameter/frames_y = 1
 shader_parameter/fps = 6.0
-shader_parameter/scroll = Vector2(0, 0)
+shader_parameter/scroll = Vector2(0.5, 0.2)
 shader_parameter/wind_angle = 0.0
 shader_parameter/wind_offset = Vector2(0, 0)
 shader_parameter/seam_color = Color(1, 1, 1, 1)

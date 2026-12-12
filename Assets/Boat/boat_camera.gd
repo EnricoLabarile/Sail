@@ -91,6 +91,7 @@ func shake_hard(strength: float, time: float) -> void:
 	shake_now_strength = strength
 	shake_now_time = time
 	shake_left = time
+	Haptics.shake(strength, time)     # the phone buzzes with it (as in Project Ship)
 
 
 ## She was put somewhere else at once (back home): the camera jumps there too, no glide across the map.

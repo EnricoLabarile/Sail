@@ -178,6 +178,7 @@ func click_notches() -> void:
 	if now != notch:
 		notch = now
 		Sfx.crank_click(notch, NOTCHES)
+		Haptics.tick()                      # and a tick of vibration (Project Ship's lever buzzes as it moves)
 
 
 ## The ends: each works once when the lever gets there (it must leave it before it works again).
@@ -192,6 +193,7 @@ func check_ends() -> void:
 				var was_stopped := _is_stopped()
 				paddles.turn_on()
 				Sfx.lever_done()
+				Haptics.snap()
 				if was_stopped:
 					let_go()                # from anchor or a pier: the lever springs back to the middle
 				else:
@@ -204,6 +206,7 @@ func check_ends() -> void:
 				paddles.vent()
 				held_time = 0.0             # just vented: holding it here doesn't heat her until boost_wait has passed
 				Sfx.lever_done()
+				Haptics.snap()
 				grabbed_in_window = false   # once per grab
 	elif lever < END:
 		at_right_end = false
@@ -214,6 +217,7 @@ func check_ends() -> void:
 		if paddles and boat and not boat.anchored:
 			paddles.turn_off()              # she stops: anchor down…
 			Sfx.lever_done()
+			Haptics.snap()
 			let_go()                        # …and the lever springs back to the middle
 	elif lever > -END:
 		at_left_end = false
