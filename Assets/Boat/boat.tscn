@@ -91,7 +91,8 @@ far = 500.0
 script = ExtResource("9_camera")
 
 [node name="Wake" type="CPUParticles3D" parent="." unique_id=1734210981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.78)
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.236, 0.78)
 emitting = false
 amount = 15
 lifetime = 3.0

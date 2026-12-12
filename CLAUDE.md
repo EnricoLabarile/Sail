@@ -85,11 +85,14 @@ What was brought over (first pass, 12 Dec 2026):
   new **`Assets/Landscape/beach/`** (4 beach pieces, `beach.tres` grey 0.53 as Ship's Beach.tres, **no collision**, as
   in Ship; `island_import.gd` handles that folder too). Every island piece's .import now names island_import.gd.
 - **Islands' look**: `island.tres` uses the new `terrain_shade.gdshader` (Ship's cliff texture `T_Cliff_01_C.png` ×
-  `base_color` × the fake sun; curved world), so every level's islands look like Ship's.
+  `base_color` × the fake sun), so every level's islands look like Ship's.
 - **The sea**: `sea.tscn`'s `sea_tex` is Ship's `T_Sea_Waves_01_C.png`, 1 × 1 frames, `tile_size` 32, `scroll`
   (0.5, 0.2), `sea_color` white (Ship's Sea.tres). The old flipbook `sea_tex.png` is still in the folder.
 - **The wake**: Ship's (`Boat_Wake_01_A.png` on a 15 m QuadMesh lying flat, 15 particles, life 3 s, size 0.12 → 0.56,
-  colour clear → grey 0.57 → clear, at z 0.78), curved_unlit with the texture.
+  colour clear → grey 0.57 → clear, at y 0.236, z 0.78, as Ship's node), curved_unlit with the texture; it runs at its
+  own pace (Ship's: no more `speed_scale` from her speed), on above 6% of top speed. **Its physics interpolation is
+  OFF** (`physics_interpolation_mode` 2 in boat.tscn): the boat is drawn between physics ticks, and an interpolated
+  emitter with world-space particles drew them shifted by that in-between step every frame (Enrico: "jittery").
 - **Haptics** (Ship's `UI/Haptics/haptics.gd`): autoload **`Haptics`** (`Assets/UI/haptics/haptics.gd`): `tap()`,
   `tick()`, `snap()`, `buzz()`, `shake(strength, time)` through `Input.vibrate_handheld` (Android: `permissions/vibrate`
   in the Android preset; the browser: Android Chrome). Used: the wheel (tap when grabbed, tick every `tick_degrees`
@@ -110,7 +113,7 @@ What was brought over (first pass, 12 Dec 2026):
 Not matched (Sail's own design, Enrico decides): Sail's boat model is already Ship's (same mesh), its speeds and
 lever (springing back, heat, venting) stay; Ship's lever stays where left and snaps at the ends. Ship's real
 DirectionalLight and shadows (Sail stays unshaded with the fake sun). Ship's imp swim box (Sail's swims to a spot in view).
-Ship's fog/ink (Sail has the same idea, fog off).
+Ship's fog: now matched (see Fog of war).
 
 ## Game design rules (Enrico's; keep every change in line with them)
 1. The game is about sailing a boat in a tiny world.
@@ -342,7 +345,7 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   the top) for Enrico to redraw. No sound (Enrico: only the anchor and the wheel). On the clouds' render layer (2),
   so the clouds' shadow map sees them and they cast a shadow like the clouds (refreshed 10 times a second; it falls
   as if they were at the clouds' height, and thin strokes vanish in the map's 0.6 m pixels).
-- **Fog of war** (**off now**, Enrico, Dec 2026: `sea.gd` export `fog_on` false, so the fog's screen quad is never made and the whole map shows; the `Fog` autoload still counts seen cells and ink; tick `fog_on` on a level's `Sea` to bring it back) (`Fog` autoload, `Assets/Landscape/world/fog.gd`, as the prototype's): the map in cells of `CELL`
+- **Fog of war** (**matched to Ship, Dec 2026**: `sea.gd` export `fog_on`, false by default (no fog quad, the whole map shows) and **on in the Overworld** (Ship's world), `fog_falloff` 0 there; Ship's numbers: `CELL` 4, `SIGHT` 20, the open circle round her `BOAT_SIGHT` = SIGHT − 5, `MAX_INK` / `START_INK` 50000 (practically endless), and see-through: `sea.gd` `fog_see_through` 0.95 → the shader's `fog_strength` (ALPHA × it), as Ship's `see_through_alpha`. Some numbers below are older) (`Fog` autoload, `Assets/Landscape/world/fog.gd`, as the prototype's): the map in cells of `CELL`
   4.8 m (210 a side); a cell is seen for good once her middle comes within `SIGHT` 22 m of it (`Fog.reveal`, called
   by `boat.gd` every physics frame; it does its sums only once she has moved 1 m since the last time, `last_pos`). Kept in `Fog.image` (L8, 1 px a cell, white = fog), sent to `Fog.texture` only
   when a cell changes. Drawn as a **screen effect** (Enrico: it must cover 3D objects too):
@@ -562,7 +565,7 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   points) in 8 directions; boat pixels below `water_level` (0) don't count (their height is worked out from the depth
   with `INV_PROJECTION_MATRIX` / `INV_VIEW_MATRIX`), so the line follows the water line, not the hidden hull. Made in code so it doesn't cover the editor's view. Any future solid 3D object gets it too.
 - **The camera** (`Boat/Camera3D` with its own script, **`Assets/Boat/boat_camera.gd`**: everything about the camera
-  lives there, not in boat.gd; **perspective** (Enrico: not orthographic), `fov` 20, keep width, `far` 500: 200 cut the curved world's far ground off at the top of the screen): `top_level`,
+  lives there, not in boat.gd; **perspective** (Enrico: not orthographic), `fov` 20, keep width, `far` 500): `top_level`,
   placed every frame from the south, tilted `tilt_deg` 20, `distance` m back along the way it looks; **the distance
   eases** (Enrico; `update_zoom`, lerp at `zoom_speed` 1.5) to `distance_sailing` 130 under way / `distance_anchored` 90
   at anchor or tied up (`boat.anchored`), so the view is further out while sailing. It looks at `focus`, which trails after her
@@ -648,37 +651,17 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   3D world (the controls at 95 stay sharp) and the dither (100) turns the blur into dots. Knobs on `GameView`:
   `tilt_shift_on` (**off**, Enrico, Nov 2026: it cost ~a quarter of the frame and barely shows), `tilt_top` 0.35, `tilt_bottom` 0.4 (share of the screen's height), `tilt_blur` 6 (game-view pixels
   at the edge). After the dither it reads only faintly (sharp lines like the shore foam soften; smooth greys don't change).
-- **Curved world, screen version** (Enrico, Dec 2026: Animal Crossing's "rolling log" look; the first version, now
-  **off**, the material version below replaced it; keep both): `Assets/Post_Process/curved_world/curved_world.gdshader`, a canvas shader reading
-  `hint_screen_texture` on a full-screen ColorRect that `game_view.gd` makes at start on CanvasLayer `CURVE_LAYER` 91
-  inside the view (after the world and the tilt-shift 90, under the controls 95, which stay straight, and the dither
-  100). Above `curve_from` (share of the screen's height from the top, 0.5: the boat's row is untouched) each row
-  shows the flat picture from further up, `up + strength × up²`, so the far ground is squeezed and drops; past the
-  picture's top, `sky_color` (paper-ish). Knobs on `GameView`: `curve_on` (**off**), `curve_strength` 0.4 (0–2), `curve_from`,
-  `sky_color`, live (setters → `_update_curve`). Things pinned over the world by `unproject_position` (item show, talk
-  bubbles, price tags) aren't bent, so near the top they sit a little off.
-- **Curved world, material version** (Enrico, Dec 2026: the real 3D bend, **on**): every world shader includes
-  `Assets/Post_Process/curved_world/curved_world.gdshaderinc` (a Material Function) and ends its `vertex()` with
-  `POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);`: a vertex
-  **north** of the camera's focus drops by `world_curve` × (metres north)²; south of it the world stays flat (bending it
-  too opened a band of sky at the bottom). Only the look: collisions, `Land`, the game's sums stay flat. Two **Shader
-  Globals** (project.godot): `world_curve` (0 = flat, so the editor is flat) and `curve_focus`; `boat_camera.gd` sets
-  them in the game (exports **`world_curve`** 0.004, live, and `curve_cull_margin` 40 m: every GeometryInstance3D,
-  now and added later (`node_added`), gets at least that `extra_cull_margin`, or things that dropped into view at the
-  top would be culled) and sends `curve_focus` every frame. StandardMaterial3D can't bend (no vertex code), so the
-  world's ones became ShaderMaterials of **`curved_unlit.gdshader`** (see-through: `albedo_color`, `albedo_texture`
-  nearest / `albedo_texture_smooth` linear, `use_vertex_color`, `uv_scale` / `uv_offset`; clouds, wake, bomb blast and
-  trail, maelstrom, NPC bubble, anchor rings, smoke) or **`curved_unlit_cutout.gdshader`** (solid, writes depth, so the
-  outline goes round it: + `alpha_cut` 0.5; urchin, spike, key, mine, merchant, raft, pickup disc / rim / icon, lever
-  and tow ropes, sign, anchor chain, the boat's black blink, the Destructible's black overlay); scripts set them with
-  `set_shader_parameter("albedo_color", …)`. **New world materials must be curved too** (a ShaderMaterial of one of
-  those two, or an own shader with the include and the POSITION line), or they float unbent. Editor-only helpers
-  (render_priority 10, no depth test), the fireball's debug ring, the debug overlay's grey sea, the (off) boat sprite and
-  the bakers stay StandardMaterial3D. The sea's PlaneMesh is subdivided 125 × 125 (8 m) so it can bend. The screen
-  effects follow it: `fog.gdshader` and `cloud_shadow.gdshader` cast the line of sight from the camera's eye onto the
-  bent sea (`meet_curved_sea`, a quadratic north of the focus, the flat plane south of it; no hit = sky beyond the
-  world's edge: no fog / shadow), `boat_outline.gdshader` adds `curve_drop` back before its water-line test. Behind the
-  dropping world the view's clear colour shows (the sky).
+- **The curved world: REMOVED** (Enrico, Dec 2026: "get rid of the curved earth shader"). Both versions are gone (the
+  screen one in game_view.gd and the material one: `curved_world.gdshaderinc`, the `POSITION = curve_position(...)`
+  lines, the Shader Globals `world_curve` / `curve_focus`, boat_camera.gd's `world_curve` / `curve_cull_margin`, the
+  fog's and cloud shadows' `meet_curved_sea`, the outline's `curve_drop`, the sea's 125 × 125 subdivision); the world
+  is flat again. Their history is in git (commit a74a1c6). Kept: **`curved_unlit.gdshader`** (see-through:
+  `albedo_color`, `albedo_texture` nearest / `albedo_texture_smooth` linear, `use_vertex_color`, `uv_scale` /
+  `uv_offset`; clouds, wake, bomb blast and trail, maelstrom, NPC bubble, anchor rings, smoke) and
+  **`curved_unlit_cutout.gdshader`** (solid, writes depth, + `alpha_cut` 0.5; urchin, spike, key, mine, merchant, raft,
+  pickup disc / rim / icon, lever and tow ropes, sign, anchor chain, the boat's black blink, the Destructible's black
+  overlay), plain unlit materials now (the names stay, so nothing that uses them had to change); scripts set them with
+  `set_shader_parameter("albedo_color", …)`.
 - **Smooth movement: physics interpolation** (Enrico: choppy on the phone; Project Settings > Physics > Common >
   Physics Interpolation, on): she moves in `_physics_process` (60 Hz) but the phone draws at its own uneven pace, so
   her drawn position jumped 0 or 2 ticks a frame (measured with real frame times: 2.5–4.5 m/s on screen for a steady

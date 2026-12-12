@@ -1,4 +1,4 @@
-// A PLAIN SOLID PICTURE OR COLOUR that bends with the curved world (Enrico, Dec 2026): the solid twin of
+// A PLAIN SOLID PICTURE OR COLOUR (Enrico, Dec 2026; made for the curved world, now gone): the solid twin of
 // curved_unlit.gdshader. It takes the place of the StandardMaterial3D the game used for its solid things (pictures
 // cut out sharply, alpha scissor: the urchin, the spikes, the key, the mine, the merchant, the castaway's raft; and
 // plain colours: the pickups' disc and rim, the lever's rope, the sign, the anchor's chain, the black blink).
@@ -7,7 +7,6 @@
 shader_type spatial;
 // unshaded: no light (there's none in the scene); cull_disabled: both faces.
 render_mode unshaded, cull_disabled;
-#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"
 
 uniform vec4 albedo_color : source_color = vec4(1.0);   // the colour
 // The picture, if any: drawn sharp (nearest).
@@ -17,8 +16,6 @@ uniform vec2 uv_scale = vec2(1.0);       // part of the picture shown (a frame o
 uniform vec2 uv_offset = vec2(0.0);
 
 void vertex() {
-	// The curved world: the far ground drops away (curved_world.gdshaderinc).
-	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

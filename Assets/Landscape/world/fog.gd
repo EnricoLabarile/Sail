@@ -24,11 +24,13 @@ extends Node
 
 signal ink_changed(ink: float, max_ink: float)
 
-const CELL := 4.8              # metres a cell, a side (the prototype's 48 px)
-const SIGHT := 15.0            # metres of fog cleared round the boat (the prototype's 220 px)
-const MAX_INK := 400.0         # a full bar: about 185 m of sailing into new water (each metre opens ~2 cells)
+# Numbers matched to Project Ship's PostProcess/Fog/Fog.gd (Enrico, Dec 2026: "the fog does not match").
+const CELL := 4.0              # metres a cell, a side (Ship's cell_size)
+const SIGHT := 20.0            # metres round the boat charted for good (Ship's sight)
+const BOAT_SIGHT := SIGHT - 5.0   # the circle the shader always opens round her, ink or not (Ship: sight - 5)
+const MAX_INK := 50000.0       # a full bar (Ship's max_ink: for now practically endless)
 const INK_PER_CELL := 1.0      # ink spent charting one cell
-const START_INK := 400.0       # ink at the start of the game
+const START_INK := 50000.0     # ink at the start of the game (Ship starts full)
 
 var ink := START_INK           # ink left
 var fog_material: ShaderMaterial   # the fog's screen effect (sea.gd hands it over): told where the boat is

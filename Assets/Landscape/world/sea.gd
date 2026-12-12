@@ -37,11 +37,13 @@ extends MeshInstance3D
 		show_shore_waves = value
 		use_shore_picture()
 
-# The fog of war on screen at all (Enrico, Dec 2026: off). Off = no fog quad is made: the whole map shows.
+# The fog of war on screen at all (off by default; on in the Overworld, Ship's world, as in Ship). Off = no fog quad is made: the whole map shows.
 # Read once at start; the Fog autoload still keeps track of what she has seen (and the ink) behind the scenes.
 @export var fog_on := false
 
-# The fog of war's soft edge: metres it shades off over. 0 = as it comes (about one cell).
+# How solid the fog is: 1 = black, 0.95 = Ship's (see_through_alpha), the world shows through a little.
+@export_range(0.0, 1.0) var fog_see_through := 0.95
+# The fog of war's soft edge: metres it shades off over. 0 = as it comes (about one cell), as Ship's.
 # Sent to the Fog when it changes (also while the game runs, from the Inspector), not every frame: the Fog blurs
 # its own picture once (fog.gd set_falloff), so the fog shader reads it only once a pixel (it's cheaper).
 @export var fog_falloff := 0.0:
@@ -120,7 +122,8 @@ func add_fog() -> void:
 	fog.set_shader_parameter("falloff", 0.0)   # the shader's own blur stays off: the Fog's picture is blurred already
 	Fog.set_falloff(fog_falloff)
 	fog.set_shader_parameter("world_size", Land.WORLD_SIZE)   # how much of the world the fog picture covers
-	fog.set_shader_parameter("boat_sight", Fog.SIGHT)   # the circle always open round her (ink: fog.gd)
+	fog.set_shader_parameter("boat_sight", Fog.BOAT_SIGHT)   # the circle always open round her (ink: fog.gd)
+	fog.set_shader_parameter("fog_strength", fog_see_through)   # a little see-through, as Ship's
 	Fog.fog_material = fog                               # the Fog tells it where she is, every physics frame
 	fog_material = fog
 	fog.render_priority = 3      # drawn after the sea (0), outline and shadows (1), gulls, bombs and land drawings (2): over all but the clouds (4)

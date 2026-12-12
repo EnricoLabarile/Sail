@@ -1,14 +1,12 @@
-// A PLAIN SEE-THROUGH PICTURE OR COLOUR that bends with the curved world (Enrico, Dec 2026). It takes the place of the
-// StandardMaterial3D the game used for its see-through things (clouds, the wake, the smoke, the NPCs' bubbles, the
-// bomb's blast, the maelstrom, the anchor's rings…): a StandardMaterial3D can't run code on its vertices, so it
-// couldn't follow the bend (curved_world.gdshaderinc). Like an unlit translucent material in Unreal.
+// A PLAIN SEE-THROUGH PICTURE OR COLOUR (Enrico, Dec 2026; made for the curved world, now gone, so it no longer bends).
+// Used for the see-through things (clouds, the wake, the smoke, the NPCs' bubbles, the bomb's blast, the maelstrom,
+// the anchor's rings…). Like an unlit translucent material in Unreal.
 // Its solid twin, for things that write depth (pictures cut out sharply, plain solid colours), is
 // curved_unlit_cutout.gdshader.
 shader_type spatial;
 // unshaded: no light (there's none in the scene); cull_disabled: both faces; depth_draw_never: see-through, so it
 // hides nothing behind it.
 render_mode unshaded, cull_disabled, depth_draw_never;
-#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"
 
 uniform vec4 albedo_color : source_color = vec4(1.0);   // the colour (and how see-through it is, its alpha)
 // The picture, if any: drawn sharp (nearest)…
@@ -20,8 +18,6 @@ uniform vec2 uv_scale = vec2(1.0);       // part of the picture shown (a frame o
 uniform vec2 uv_offset = vec2(0.0);
 
 void vertex() {
-	// The curved world: the far ground drops away (curved_world.gdshaderinc).
-	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

@@ -3,7 +3,6 @@
 // Sail has no lights in the scene. With no texture it's just base_color, as before (toon_shade).
 shader_type spatial;
 render_mode unshaded;
-#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"   // the curved world
 #include "res://Assets/Boat/fake_light.gdshaderinc"
 
 uniform vec4 base_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);   // tints the texture (white = as drawn)
@@ -13,7 +12,6 @@ uniform vec2 uv_scale = vec2(1.0, 1.0);   // >1 repeats the picture more times o
 
 void vertex() {
 	UV *= uv_scale;
-	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);
 }
 
 void fragment() {

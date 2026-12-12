@@ -1,7 +1,7 @@
 class_name Boat
 extends CharacterBody3D
 
-const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # solid, bends with the curved world
+const CURVED_CUTOUT := preload("res://Assets/Post_Process/curved_world/curved_unlit_cutout.gdshader")   # plain solid colour or cut-out picture
 ## The player's boat (like a Pawn in Unreal): the paddle wheels drive her (paddles.gd, worked by the throttle lever),
 ## the current carries her, she turns with the rudder and stops at anchor. Every other script reaches her as
 ## `Boat.current` (below; like GetPlayerPawn in Unreal); the wheel (ui/helm) sets her rudder; Space works the paddles and the anchor. Her camera (boat_camera.gd, on the Camera3D node) follows her.
@@ -288,13 +288,9 @@ const DROP_SHADOW_CODE := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 stencil_mode read, compare_not_equal, 1;
-#include "res://Assets/Post_Process/curved_world/curved_world.gdshaderinc"
 uniform vec4 shadow_color : source_color = vec4(0.106, 0.102, 0.090, 1.0);
 uniform float opacity = 0.55;
 uniform float softness = 0.6;
-void vertex() {
-	POSITION = curve_position(MODELVIEW_MATRIX, VERTEX, INV_VIEW_MATRIX, VIEW_MATRIX, PROJECTION_MATRIX);   // the curved world
-}
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;                       // -1..1 across the plane: the oval is the circle of radius 1
 	float r = length(p);
@@ -874,18 +870,16 @@ func stop_dead() -> void:
 
 
 ## The wake (the CPUParticles3D node in boat.tscn, like a small CPU Niagara emitter: its look is set in the
-## Inspector). Here only how fast it runs: the slower she goes, the slower it plays (speed_scale), so fewer
-## dots come out and they drift aside more slowly. That keeps the dots the same distance apart on the water
-## whatever her speed, as in the HTML prototype (a dot every 0.7 m). Nothing when she's (almost) still or at
-## anchor; the dots already out fade by themselves.
+## Inspector, as Project Ship's: big flat foam pictures left on the water, growing and fading). Here only whether it
+## runs: as in Ship, above 6% of top speed (and not at anchor); the pictures already out fade by themselves.
+## Its physics interpolation is off (in boat.tscn): she is drawn between physics ticks, but the wake's pictures lie
+## in the world, and an interpolated emitter drew them shifted by that in-between step every frame (the jitter).
 ## Then the bow wave (update_bow_wave).
 func update_water_fx(dt: float) -> void:
 	var k := clampf(speed / top_speed, 0.0, 1.0)   # 0 = still, 1 = top speed
-	var on := k > 0.06 and not anchored            # the prototype's "none below 6% of top speed"
+	var on := k > 0.06 and not anchored            # Ship's "speed > top_speed * 0.06"
 	if wake:
 		wake.emitting = on
-		# never slower than 0.35, or the last dots would hang on the water for ages
-		wake.speed_scale = maxf(k, 0.35) if on else 1.0
 	update_bow_wave(dt, k, on)
 
 
@@ -1062,7 +1056,7 @@ func hit_by_enemy(hearts: float) -> void:
 func blink_black() -> void:
 	if black_material == null:
 		black_material = ShaderMaterial.new()
-		black_material.shader = CURVED_CUTOUT        # plain solid black that bends with the curved world
+		black_material.shader = CURVED_CUTOUT        # plain solid black
 		black_material.set_shader_parameter("albedo_color", Color.BLACK)
 	var tween := create_tween()
 	for i in overheat_blinks:

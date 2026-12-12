@@ -55,7 +55,8 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24, 
 [node name="Sea" parent="Core" unique_id=1750240136 instance=ExtResource("4_bkqgt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26995945, 0.0868597, -0.12084007)
 shore_texture = ExtResource("0_shore")
-fog_falloff = 2.0
+fog_on = true
+fog_falloff = 0.0
 metadata/_edit_lock_ = true
 
 [node name="Dangers" type="Node" parent="." unique_id=959243970]
