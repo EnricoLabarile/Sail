@@ -7,10 +7,10 @@ extends Node3D
 ##   1. the boat comes within `talk_radius`: a speech bubble fades in above it and bobs up and down, to catch
 ##      the eye; she sails away without stopping: it fades out and nothing happens;
 ##   2. the interaction button (Assets/UI/interaction_button, in the middle of the wheel) shows a speech bubble; a
-##      tap on it starts the talk (Enrico, Nov 2026: no anchor needed, nothing starts by itself). The talk box at
-##      the top of the screen
-##      (Assets/UI/talk_box) shows `portrait`, `speaker_name` and the `lines`, one page at a time, typed out
-##      letter by letter; a tap on the interaction button goes on to the next page;
+##      tap on it starts the talk (Enrico, Nov 2026: no anchor needed, nothing starts by itself). The talk box
+##      (Assets/UI/talk_box) is a speech bubble over its head (Enrico, Dec 2026: like A Short Hike, crisp, not
+##      dithered), `bubble_height` metres up, with `speaker_name` on a tab and the `lines`, one page at a time, typed
+##      out letter by letter; a tap on the interaction button goes on to the next page;
 ##   3. after the last page a tap closes it. Until she leaves the radius it won't start again; out and back in, it can.
 ## It's a monologue: the player only reads and taps, no choices.
 ##
@@ -33,8 +33,10 @@ signal done
 
 ## The name shown in the talk box.
 @export var speaker_name := "Stranger"
-## The picture in the talk box's frame, on the left (paint your own; any size, it's fitted into the frame).
+## A portrait of it (not shown for now: the talk is a speech bubble over its head, with no room for a picture).
 @export var portrait: Texture2D
+## How high over its pivot the talk's speech bubble points its tail, in metres (put it just above its head).
+@export var bubble_height := 3.3
 ## What it says: each entry is one page, shown one after the other (a tap on the interaction button for the next).
 @export_multiline var lines: Array[String] = ["Hello, sailor."]
 ## What it says once it has been towed to its goal (only for a towed NPC; empty = the same lines as before).
@@ -162,10 +164,11 @@ func start_talk() -> void:
 		return                            # already heard: only a sign (read_again) can be read once more
 	var talk_box := get_tree().get_first_node_in_group("talk_box")
 	if talk_box == null:
+		push_error("npc.gd: no talk box in the level (the group \"talk_box\", Assets/UI/talk_box in ui_layout.tscn)")
 		return
 	talking = true
 	clear_news()                          # she's come to hear it: back to the usual bubble
-	talk_box.open(speaker_name, portrait, lines, _on_talk_finished)
+	talk_box.open(speaker_name, portrait, lines, _on_talk_finished, self, bubble_height)
 
 
 ## The talk box was closed after the last page: tell the boat (Enrico: the interaction button stops showing the speech bubble until

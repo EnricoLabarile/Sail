@@ -1168,15 +1168,19 @@ For now (Enrico): bombs only (Nov 2026: **the trap, the harpoon and the sail are
   `read_again`) → the interaction button's mode **`talk_again`** (after `talk_start`, before fishing and the thing
   in hand): the same speech bubble with **no glint**, a tap drops the anchor and `start_talk()` (which lets a heard
   `read_again` NPC talk). Like any NPC, in its radius the boat's speed is capped and there's no current.
-- **The talk box** (`Assets/UI/talk_box/`: `talk_box.tscn` (CanvasLayer 115, crisp, not in `DITHERED`; Control `Box`
-  at the top, full width less 12 px, y 92–222) + `talk_box.gd`; in Overworld as `TalkBox`, group `talk_box`): a paper
-  panel, 2 px ink border, 3 px ink shadow (as the hearts'); on the left `Portrait` (TextureRect 86 px, a double ink
-  frame), on the right `Name` (14) and `Text` (13, autowrap), ink. Each page typed out at `letters_per_second` 30
-  (`visible_characters`). **Its voice** (Enrico, like Animal Crossing): every `letters_per_blip` 2 spoken letters (letters and digits; `_is_spoken`, the first of a page at once) `Sfx.talk_blip()`: `talk_blip.ogg` (player `TalkBlip` −8 dB, polyphony 3; second version, Enrico: the first was whiny: a plain 50 ms dot of sound, 240 Hz holding its pitch, a touch of 2nd/3rd harmonics, made by `art_src/audio/make_talk_blip.py`) at a random pitch `talk_pitch_min/max` 0.96–1.04 (only a little change) (sfx.gd exports). **A quick tap on the wheel's hub** (`helm.gd` signal `hub_tapped`: let go before `hub_hold`;
-  helm in group `helm`; see the wheel for its press flash and click): while typing → the whole page; then the next page; after the last → closes and calls the
-  NPC back. While open `boat.talking` is true: `toggle_anchor` does nothing (hub hold, Space) and the hub's ring
-  doesn't fill. **While open, every node in the group `hidden_while_talking` is hidden** (Enrico: the
-  `WindVane` and `Health` CanvasLayers, group set in their .tscn; `_show_hud`); add a node to it to hide it too.
+- **The talk box: a speech bubble in the world** (Enrico, Dec 2026, like A Short Hike; `Assets/UI/talk_box/`:
+  `talk_box.tscn` (CanvasLayer 115, crisp: **not dithered**, game_view.gd doesn't move it; Control `Box` with the labels
+  `Name` and `Text`) + `talk_box.gd`; in ui_layout.tscn as `TalkBox`, group `talk_box`): `open(name, portrait, lines,
+  when_done, who, height)`: a rounded paper bubble (`StyleBoxFlat`, ink border `border_width` 2, `corner_radius` 10)
+  over `who` (the NPC) `height` m up (npc.gd export **`bubble_height`** 3.3), placed every frame from the boat camera's
+  `unproject_position` (game view share × screen, as the floating shop), kept `screen_margin` 8 px inside the screen,
+  a tail (`tail_height` 14, `tail_width` 16) down to the head (hidden if the head is off screen / above it); the name on an
+  ink tab across its top left; sized per page to the words (`max_text_width` 220, `font_size` 13,
+  `get_multiline_string_size` with the label's own breaks), so it doesn't grow while typing. It pops open with a
+  TRANS_BACK bounce (`pop_time` 0.28), a smaller pop on each page (`page_pop` 0.92), shrinks away on closing
+  (`close_time` 0.12; the talk ends at once). A bobbing ink triangle bottom right once a page is all typed. The
+  portrait isn't shown any more (still accepted). Typed at `letters_per_second` 30. **Its voice** (Enrico, like Animal Crossing): every `letters_per_blip` 2 spoken letters (letters and digits; `_is_spoken`, the first of a page at once) `Sfx.talk_blip()` (`talk_blip.ogg`, player `TalkBlip` −8 dB, polyphony 3, at a random pitch `talk_pitch_min/max` 0.96–1.04). `tap()` (the interaction button): while typing → the whole page; then the next page; after the last → closes and calls the NPC back. While open `boat.talking` is true (no anchor) and the group `hidden_while_talking` is hidden (`Hud.set_hidden("talk", …)`).
+  **Test NPC**: `NPCs/TestNPC` in Overworld at (10, 0, 90), south-west of the boat's start, "Test Sailor", four pages.
 - **Events** (Enrico, Nov 2026: "when these things are done, make those happen", bare bones;
   `Assets/Quests/event_trigger/event_trigger.gd`, `class_name EventTrigger`, `@tool`, `@icon` `event_trigger_icon.svg`
   (a lightning bolt); no .tscn: Add Child Node → EventTrigger, e.g. under `Gameplay/Events`): `watch` (`Array[Node]`,

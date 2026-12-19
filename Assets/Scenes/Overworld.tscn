@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bliielm3hdpb6" path="res://Assets/Landscape/shore/ShoreMask_Overworld.png" id="0_shore"]
 [ext_resource type="Script" path="res://Assets/Landscape/shore/shore_baker.gd" id="1_ubo31"]
+[ext_resource type="PackedScene" uid="uid://v3vso8b52t23" path="res://Assets/NPCs/npc/npc.tscn" id="npc_test"]
 [ext_resource type="Script" path="res://Assets/Landscape/sea_zones/sea_zone_baker.gd" id="2_of4hi"]
 [ext_resource type="PackedScene" path="res://Assets/Boat/boat.tscn" id="3_glwn6"]
 [ext_resource type="PackedScene" path="res://Assets/Landscape/world/sea.tscn" id="4_bkqgt"]
@@ -1199,6 +1200,11 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 92, 0, 24)
 
 [node name="NPCs" type="Node" parent="." unique_id=392939115]
+
+[node name="TestNPC" parent="NPCs" unique_id=1946031207 instance=ExtResource("npc_test")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 90)
+speaker_name = "Test Sailor"
+lines = Array[String](["Ahoy! You found me.", "This is a speech bubble in the world, like in A Short Hike. It grows to fit the words, and it follows me around the screen.", "Short line.", "Tap again and I'll be quiet. Fair winds!"])
 
 [node name="Buildings" type="Node3D" parent="." unique_id=678287345]
 
